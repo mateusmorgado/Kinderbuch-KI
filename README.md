@@ -65,6 +65,10 @@ The whole app has a night theme and works on phones, including small screens and
 
 ## Architecture
 
+![Kinderbuch architecture](docs/architecture.webp)
+
+<sub>Deutsche Version: [docs/architecture-de.webp](docs/architecture-de.webp)</sub>
+
 ```mermaid
 flowchart LR
     Browser["Browser<br/>Next.js on Vercel"] -->|REST + NDJSON stream| API
