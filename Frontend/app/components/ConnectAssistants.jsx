@@ -98,9 +98,8 @@ const TEXT = {
 };
 
 const pillClasses =
-  "inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-black/15 bg-white/90 px-5 py-2.5 " +
-  "text-base font-bold text-[#2c2c2c] shadow-[0_3px_0_0_rgba(0,0,0,0.8)] transition hover:scale-105 active:scale-95 " +
-  "focus:outline-none focus:ring-4 focus:ring-pink-300 night:border-white/20 night:bg-[#221d33] night:text-[#efe6ff]";
+  "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-2xl bg-paper px-5 py-2 text-lg font-semibold text-ink " +
+  "shadow-[0_4px_0_0_var(--color-paper-edge)] transition hover:brightness-[1.03] active:translate-y-[3px] active:shadow-none";
 
 function ConnectDialog({ assistant, language, onClose }) {
   const t = TEXT[language] || TEXT.de;
@@ -129,27 +128,27 @@ function ConnectDialog({ assistant, language, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2a1f45]/60 px-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="connect-title"
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[2rem] border-2 border-black/10 bg-[#fffaf1] p-7 text-left text-[#3d332d] shadow-[0_18px_50px_rgba(61,43,30,0.25)] night:border-white/10 night:bg-[#221d33] night:text-[#efe6ff]"
+        className="sheet max-h-[90vh] w-full max-w-md overflow-y-auto p-7 text-left"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-md night:bg-white/10">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-wash">
             <Icon className="h-7 w-7" />
           </span>
-          <h2 id="connect-title" className="text-xl font-black leading-tight">
+          <h2 id="connect-title" className="font-display text-2xl font-black leading-tight">
             {t.dialogTitle(name)}
           </h2>
         </div>
         <p className="mb-5 opacity-80">{t.intro(name)}</p>
 
-        <label htmlFor="mcp-url" className="mb-1.5 block text-sm font-bold">
+        <label htmlFor="mcp-url" className="mb-1.5 block font-semibold">
           {t.address}
         </label>
         <div className="mb-5 flex gap-2">
@@ -158,12 +157,12 @@ function ConnectDialog({ assistant, language, onClose }) {
             readOnly
             value={MCP_URL}
             onFocus={(event) => event.target.select()}
-            className="min-w-0 flex-1 rounded-xl border-2 border-black/10 bg-white px-3 py-2 font-mono text-sm night:border-white/15 night:bg-black/20"
+            className="min-w-0 flex-1 rounded-xl border-2 border-ink/25 bg-transparent px-3 py-2 font-mono text-sm"
           />
           <button
             type="button"
             onClick={copyAddress}
-            className="rounded-xl bg-[#3d332d] px-4 py-2 text-sm font-bold text-white transition hover:bg-black focus:outline-none focus:ring-4 focus:ring-pink-300 night:bg-[#efe6ff] night:text-[#221d33]"
+            className="rounded-xl bg-ink px-4 py-2 font-semibold text-paper"
           >
             {copied ? t.copied : t.copy}
           </button>
@@ -181,11 +180,11 @@ function ConnectDialog({ assistant, language, onClose }) {
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="rounded-full px-5 py-2.5 font-bold ring-2 ring-black/15 transition hover:bg-black/5 focus:outline-none focus:ring-4 focus:ring-pink-300 night:ring-white/25 night:hover:bg-white/10"
+            className="min-h-12 px-3 text-lg font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
           >
             {t.close}
           </button>
-          <a href={settingsUrl} target="_blank" rel="noopener noreferrer" className={pillClasses}>
+          <a href={settingsUrl} target="_blank" rel="noopener noreferrer" className={`${pillClasses} bg-wash!`}>
             <Icon className="h-5 w-5" />
             {t.open(name)}
           </a>
@@ -204,11 +203,11 @@ export default function ConnectAssistants() {
   const close = useCallback(() => setOpen(null), []);
 
   return (
-    <section aria-labelledby="connect-heading" className="mb-10 px-4">
-      <h2 id="connect-heading" className="mb-3 text-base font-bold opacity-80">
+    <section aria-labelledby="connect-heading" className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
+      <h2 id="connect-heading" className="font-display text-2xl font-black leading-tight sm:text-3xl">
         {t.heading}
       </h2>
-      <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <div className="flex shrink-0 flex-wrap gap-3">
         {Object.entries(ASSISTANTS).map(([key, { name, Icon }]) => (
           <button key={key} type="button" className={pillClasses} onClick={() => setOpen(key)}>
             <Icon className="h-5 w-5" />

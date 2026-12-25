@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import Image from "next/image";
 import toast from "react-hot-toast";
 import LoadingSpGeneric from "../../components/LoadingSpGeneric";
 import LoadingSpinner from "../../components/LoadingSpinner";
@@ -9,9 +8,11 @@ import Button from "../../components/Button";
 import FinalStoryCard from "../../components/FinalStoryCard";
 import { getToken, handleExpiredSession, isAuthError } from "../../utils/auth";
 import { deleteStory, illustrateSavedStory } from "../../utils/stories";
-import ExperienceControls, {
-  useLanguagePreference,
-} from "../../components/ExperienceControls";
+import SiteHeader from "../../components/SiteHeader";
+import { useLanguagePreference } from "../../components/ExperienceControls";
+import Character from "../../world/cast";
+import { placeStyle } from "../../world/scenes";
+import { sceneFromText } from "../../world/story";
 
 const TEXT = {
   de: {
@@ -76,10 +77,6 @@ export default function StoryDetail() {
     if (id) fetchStory();
   }, [id, router, API_BASE_URL]);
 
-  const handleBack = () => {
-    router.push("/mystories");
-  };
-
   // Resolves to true when the story is gone, so the dialog can close.
   const handleDelete = async () => {
     try {
@@ -123,43 +120,32 @@ export default function StoryDetail() {
     return <LoadingSpGeneric />;
   }
 
-  return (
-    <div className="h-full overflow-y-auto px-4 pb-16 sm:px-8">
-      {isGeneratingImage && <LoadingSpinner />}
-      <header className="mx-auto flex max-w-4xl items-center justify-between gap-4 py-5 sm:py-7">
-        <button
-          type="button"
-          onClick={handleBack}
-          className="flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-base font-bold shadow-md ring-2 ring-black/10 transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-4 focus:ring-pink-300 night:bg-white/10 night:ring-white/20 night:hover:bg-white/20"
-        >
-          <span aria-hidden="true">←</span> {t.back}
-        </button>
-        <ExperienceControls />
-      </header>
+  const { place } = sceneFromText(story?.prompt || story?.title);
 
-      {error || !story ? (
-        <section className="mx-auto mt-6 flex max-w-md flex-col items-center rounded-[2rem] border-2 border-black/10 bg-[#fffaf1]/95 px-6 py-10 text-center text-[#3d332d] shadow-[0_18px_50px_rgba(61,43,30,0.16)] night:border-white/10 night:bg-[#221d33]/95 night:text-[#efe6ff]">
-          <Image
-            src="/kids/nostory.png"
-            alt=""
-            width={160}
-            height={160}
-            className="mb-6"
+  return (
+    <div className="place px-4 pb-16" style={placeStyle(place)}>
+      {isGeneratingImage && <LoadingSpinner />}
+      <div className="-mx-4">
+        <SiteHeader back={{ href: "/mystories", label: t.back }} />
+      </div>
+
+      <main className="pt-3">
+        {error || !story ? (
+          <section className="sheet mx-auto mt-6 flex max-w-md flex-col items-center px-6 py-10 text-center">
+            <Character name="sami" mood="wow" className="mb-5 w-40" />
+            <h1 className="font-display text-2xl font-black leading-tight">{t.notFound}</h1>
+            <p className="mt-2 mb-7">{t.notFoundHint}</p>
+            <Button href="/mystories">{t.back}</Button>
+          </section>
+        ) : (
+          <FinalStoryCard
+            story={story}
+            onDelete={handleDelete}
+            onGenerateImage={handleGenerateImage}
+            isGeneratingImage={isGeneratingImage}
           />
-          <h1 className="mb-2 text-2xl font-black">{t.notFound}</h1>
-          <p className="mb-8 opacity-75">{t.notFoundHint}</p>
-          <Button variant="primary" onClick={handleBack}>
-            {t.back}
-          </Button>
-        </section>
-      ) : (
-        <FinalStoryCard
-          story={story}
-          onDelete={handleDelete}
-          onGenerateImage={handleGenerateImage}
-          isGeneratingImage={isGeneratingImage}
-        />
-      )}
+        )}
+      </main>
     </div>
   );
 }

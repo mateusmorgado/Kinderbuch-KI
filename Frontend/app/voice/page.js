@@ -5,9 +5,11 @@ import toast from "react-hot-toast";
 import Button from "../components/Button";
 import ConfirmDeleteDialog from "../components/ConfirmDeleteDialog";
 import LoadingSpGeneric from "../components/LoadingSpGeneric";
-import ExperienceControls, {
-  useLanguagePreference,
-} from "../components/ExperienceControls";
+import Icon from "../components/Icons";
+import SiteHeader from "../components/SiteHeader";
+import { useLanguagePreference } from "../components/ExperienceControls";
+import Character from "../world/cast";
+import { placeStyle } from "../world/scenes";
 import { getToken } from "../utils/auth";
 import { cloneVoice, deleteVoice, getVoice, tryVoice } from "../utils/voice";
 
@@ -51,7 +53,7 @@ const TEXT = {
     namePlaceholder: "z. B. Mama, Papa, Oma",
     consent:
       "Das ist meine eigene Stimme, oder die Person auf der Aufnahme hat mir ausdrücklich erlaubt, ihre Stimme zu klonen. Ich weiß, dass die Aufnahme an ElevenLabs gesendet wird, um daraus eine Stimme zu erstellen, und dass ich sie hier jederzeit löschen kann.",
-    submit: "Stimme erstellen ✨",
+    submit: "Stimme erstellen",
     submitting: "Stimme wird erstellt …",
     created: "Deine Stimme ist fertig! Du findest sie jetzt beim Vorlesen.",
     loadFailed: "Deine Stimme konnte nicht geladen werden.",
@@ -67,7 +69,7 @@ const TEXT = {
     trialConsent:
       "Das ist meine eigene Stimme, oder die Person auf der Aufnahme hat mir ausdrücklich erlaubt, ihre Stimme zu klonen. Ich weiß, dass die Aufnahme an ElevenLabs gesendet wird, die Stimme nur für diese eine Geschichte genutzt und danach gelöscht wird.",
     trialStep3: "3. Einverständnis",
-    trialSubmit: "Mit meiner Stimme vorlesen ✨",
+    trialSubmit: "Mit meiner Stimme vorlesen",
     trialSubmitting: "Deine Stimme liest gleich vor …",
     trialDone: "So klingt die Geschichte in deiner Stimme. Die Stimme wurde bereits wieder gelöscht.",
     trialRegister: "Stimme behalten: kostenloses Konto erstellen",
@@ -104,7 +106,7 @@ const TEXT = {
     namePlaceholder: "e.g. Mum, Dad, Grandma",
     consent:
       "This is my own voice, or the person in the recording has explicitly allowed me to clone their voice. I understand that the recording is sent to ElevenLabs to create the voice, and that I can delete it here at any time.",
-    submit: "Create voice ✨",
+    submit: "Create voice",
     submitting: "Creating your voice …",
     created: "Your voice is ready! You can now pick it when a story is read aloud.",
     loadFailed: "Your voice could not be loaded.",
@@ -120,7 +122,7 @@ const TEXT = {
     trialConsent:
       "This is my own voice, or the person in the recording has explicitly allowed me to clone their voice. I understand that the recording is sent to ElevenLabs, and that the voice is only used for this one story and deleted afterwards.",
     trialStep3: "3. Consent",
-    trialSubmit: "Read it in my voice ✨",
+    trialSubmit: "Read it in my voice",
     trialSubmitting: "Your voice is about to read …",
     trialDone: "This is the story in your voice. The voice has already been deleted.",
     trialRegister: "Keep your voice: create a free account",
@@ -128,12 +130,9 @@ const TEXT = {
   },
 };
 
-const cardClass =
-  "rounded-[2rem] border-2 border-black/10 bg-[#fffaf1]/95 p-6 text-[#3d332d] shadow-[0_18px_50px_rgba(61,43,30,0.16)] sm:p-8 night:border-white/10 night:bg-[#221d33]/95 night:text-[#efe6ff]";
-const stepClass =
-  "mb-3 text-xs font-black uppercase tracking-[0.2em] text-[#b85c3d] night:text-[#f4a77f]";
-const pillClass =
-  "flex items-center gap-2 rounded-full px-5 py-2 text-base font-black shadow-[0_3px_0_0_rgba(0,0,0,1)] ring-2 ring-black/80 transition hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-pink-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100";
+const cardClass = "sheet p-6 sm:p-9";
+const stepClass = "mb-2 font-display text-2xl font-black leading-tight";
+const noteClass = "rounded-2xl bg-wash p-5";
 
 // The story for the guest trial: the one just written on /generate, or the
 // sample text when there is none. Long stories are cut at a paragraph.
@@ -361,7 +360,7 @@ export default function VoicePage() {
   if (isLoading) return <LoadingSpGeneric />;
 
   return (
-    <div className="h-full overflow-y-auto px-4 pb-16 sm:px-8">
+    <div className="place px-4 pb-16" style={placeStyle("moon")}>
       {showDelete && (
         <ConfirmDeleteDialog
           title={t.deleteTitle}
@@ -372,81 +371,89 @@ export default function VoicePage() {
         />
       )}
 
-      <header className="mx-auto flex max-w-3xl items-center justify-between gap-4 py-5 sm:py-7">
-        <button
-          type="button"
-          onClick={() => (isGuest ? router.back() : router.push("/dashboard"))}
-          className="flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-base font-bold shadow-md ring-2 ring-black/10 transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-4 focus:ring-pink-300 night:bg-white/10 night:ring-white/20 night:hover:bg-white/20"
-        >
-          <span aria-hidden="true">←</span> {t.back}
-        </button>
-        <ExperienceControls />
-      </header>
+      <div className="-mx-4">
+        <SiteHeader
+          back={{
+            href: isGuest ? "/" : "/dashboard",
+            label: t.back,
+            // Guests come from their story, so take them back to it.
+            onClick: (event) => {
+              if (!isGuest || window.history.length < 2) return;
+              event.preventDefault();
+              router.back();
+            },
+          }}
+        />
+      </div>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6">
-        <section className={cardClass}>
-          <h1 className="text-3xl font-black leading-tight sm:text-5xl">
-            🎙️ {isGuest ? t.trialTitle : t.title}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed opacity-80 sm:text-lg">
-            {isGuest ? t.trialIntro : t.intro}
-          </p>
+        <div className="flex items-end justify-between gap-2 sm:px-9">
+          <div className="pt-4 pb-7">
+            <h1 className="font-display text-[clamp(2.1rem,1.4rem+3vw,3.75rem)] font-black leading-[1.03] text-balance">
+              {isGuest ? t.trialTitle : t.title}
+            </h1>
+            <p className="mt-3 max-w-md text-lg leading-snug">{isGuest ? t.trialIntro : t.intro}</p>
+          </div>
+          {/* Luna listens while you record. */}
+          <Character
+            name="luna"
+            prop={!recorder.isRecording}
+            mood={recorder.isRecording ? "wow" : trialAudioUrl ? "talk" : "smile"}
+            className="-mb-9 w-32 shrink-0 self-end sm:w-56"
+          />
+        </div>
 
-          {isGuest && (
-            <div
-              role="note"
-              className="mt-6 rounded-3xl border-2 border-[#7fb7a4]/60 bg-[#e8f6ef] p-5 text-[#24493d] night:border-[#7fb7a4]/40 night:bg-[#1d3a32] night:text-[#cdeee0]"
-            >
-              <p className="font-black">🔒 {t.trialDisclaimerTitle}</p>
-              <p className="mt-2 text-sm leading-relaxed">{t.trialDisclaimer}</p>
-            </div>
-          )}
-
-          {voice && (
-            <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-[#fff3e2]/80 p-5 sm:flex-row sm:items-center sm:justify-between night:bg-white/5">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-[#8a6b55] night:text-[#c9b8e8]">
-                  {t.current}
+        {(isGuest || voice) && (
+          <section className={`${cardClass} relative`}>
+            {isGuest && (
+              <div role="note">
+                <p className="flex items-center gap-2 text-lg font-semibold">
+                  <Icon name="lock" /> {t.trialDisclaimerTitle}
                 </p>
-                <p className="text-2xl font-black">{voice.name}</p>
-                <p className="text-sm opacity-70">
-                  {t.since(
-                    new Date(voice.createdAt).toLocaleDateString(t.locale, {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    }),
-                  )}
-                </p>
+                <p className="mt-1.5 leading-relaxed">{t.trialDisclaimer}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
-                {!showForm && (
+            )}
+
+            {voice && (
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p>{t.current}</p>
+                  <p className="font-display text-3xl font-black">{voice.name}</p>
+                  <p className="text-ink/75">
+                    {t.since(
+                      new Date(voice.createdAt).toLocaleDateString(t.locale, {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      }),
+                    )}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  {!showForm && (
+                    <Button type="button" size="sm" onClick={() => setShowForm(true)}>
+                      {t.rerecord}
+                    </Button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setShowForm(true)}
-                    className={`${pillClass} bg-white text-[#2c2c2c]`}
+                    onClick={() => setShowDelete(true)}
+                    className="min-h-11 rounded-xl px-3 font-semibold text-danger underline-offset-4 hover:underline"
                   >
-                    {t.rerecord}
+                    {t.delete}
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setShowDelete(true)}
-                  className="rounded-full px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-200 night:text-red-300 night:hover:bg-red-500/10"
-                >
-                  {t.delete}
-                </button>
+                </div>
               </div>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        )}
 
         {showForm && (
-          <form onSubmit={handleSubmit} className={`${cardClass} flex flex-col gap-8`}>
+          <form onSubmit={handleSubmit} className={`${cardClass} relative flex flex-col gap-9`}>
             <div>
               <h2 className={stepClass}>{t.step1}</h2>
-              <p className="mb-4 text-sm opacity-70">{t.tips}</p>
-              <blockquote className="max-h-64 overflow-y-auto rounded-3xl border-l-4 border-[#f7c898] bg-white/60 p-5 text-lg leading-[1.8] night:bg-white/5">
+              <p className="mb-4 leading-snug">{t.tips}</p>
+              <blockquote tabIndex={0} className={`${noteClass} story-text max-h-72 overflow-y-auto`}>
                 {t.sample}
               </blockquote>
             </div>
@@ -455,25 +462,17 @@ export default function VoicePage() {
               <h2 className={stepClass}>{t.step2}</h2>
               <div className="flex flex-wrap items-center gap-4">
                 {recorder.isRecording ? (
-                  <button
-                    type="button"
-                    onClick={recorder.stop}
-                    className={`${pillClass} bg-red-500 text-white`}
-                  >
-                    <span aria-hidden="true">■</span> {t.stop}
-                  </button>
+                  <Button type="button" onClick={recorder.stop}>
+                    <Icon name="stop" filled /> {t.stop}
+                  </Button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={startRecording}
-                    className={`${pillClass} bg-[image:var(--peace)] text-[#2c2c2c]`}
-                  >
-                    <span aria-hidden="true">●</span> {recording ? t.again : t.start}
-                  </button>
+                  <Button type="button" variant={recording ? "secondary" : "primary"} onClick={startRecording} className={recording ? "bg-wash!" : ""}>
+                    <Icon name="mic" /> {recording ? t.again : t.start}
+                  </Button>
                 )}
                 {recorder.isRecording && (
-                  <p role="status" className="flex items-center gap-2 font-bold">
-                    <span className="h-3 w-3 animate-pulse rounded-full bg-red-500" />
+                  <p role="status" className="flex items-center gap-2 text-lg font-semibold tabular-nums">
+                    <span className="h-3 w-3 animate-pulse rounded-full bg-tomato" />
                     {t.recording} {formatTime(recorder.seconds)} /{" "}
                     {formatTime(MAX_SECONDS)}
                   </p>
@@ -481,17 +480,17 @@ export default function VoicePage() {
               </div>
 
               {recorder.isRecording && recorder.seconds < MIN_SECONDS && (
-                <p className="mt-3 text-sm opacity-70">
+                <p className="mt-3">
                   {t.tooShort(MIN_SECONDS - recorder.seconds)}
                 </p>
               )}
               {!recorder.isRecording && recording && missingSeconds > 0 && (
-                <p role="alert" className="mt-3 text-sm font-bold text-red-700 night:text-red-300">
+                <p role="alert" className="mt-3 font-semibold text-danger">
                   {t.tooShort(missingSeconds)}
                 </p>
               )}
               {micError && (
-                <p role="alert" className="mt-3 text-sm font-bold text-red-700 night:text-red-300">
+                <p role="alert" className="mt-3 font-semibold text-danger">
                   {t.noMic}
                 </p>
               )}
@@ -499,7 +498,7 @@ export default function VoicePage() {
                 <audio src={previewUrl} controls className="mt-4 w-full" />
               )}
 
-              <label className="mt-4 inline-block cursor-pointer text-sm font-bold text-[#b85c3d] underline-offset-4 hover:underline night:text-[#f4a77f]">
+              <label className="mt-4 inline-block cursor-pointer font-semibold underline decoration-2 underline-offset-4 focus-within:outline-3 focus-within:outline-[var(--focus)] hover:decoration-4">
                 {t.upload}
                 <input
                   type="file"
@@ -514,10 +513,10 @@ export default function VoicePage() {
               <h2 className={stepClass}>{isGuest ? t.trialStep3 : t.step3}</h2>
               {isGuest ? (
                 trialStory && (
-                  <p className="font-bold">
+                  <p className="font-semibold">
                     {t.trialStory(trialStory.title)}
                     {trialStory.shortened && (
-                      <span className="block text-sm font-normal opacity-70">
+                      <span className="block font-normal">
                         {t.trialShortened}
                       </span>
                     )}
@@ -525,7 +524,7 @@ export default function VoicePage() {
                 )
               ) : (
                 <>
-                  <label className="mb-2 block font-bold" htmlFor="voice-name">
+                  <label className="mb-1.5 block font-semibold" htmlFor="voice-name">
                     {t.nameLabel}
                   </label>
                   <input
@@ -535,16 +534,16 @@ export default function VoicePage() {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder={t.namePlaceholder}
-                    className="w-full rounded-2xl border-2 border-black/15 bg-white px-4 py-3 text-lg focus:outline-none focus:ring-4 focus:ring-pink-300 night:border-white/20 night:bg-white/10"
+                    className="min-h-13 w-full rounded-xl border-2 border-ink/25 bg-transparent px-4 py-2.5 text-lg placeholder:text-ink/60"
                   />
                 </>
               )}
-              <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl bg-[#fff3e2]/80 p-4 text-sm leading-relaxed night:bg-white/5">
+              <label className={`${noteClass} mt-5 flex cursor-pointer items-start gap-3 leading-snug`}>
                 <input
                   type="checkbox"
                   checked={consent}
                   onChange={(event) => setConsent(event.target.checked)}
-                  className="mt-1 h-5 w-5 shrink-0 accent-[#ed8d58]"
+                  className="mt-1 h-5 w-5 shrink-0 accent-tomato"
                 />
                 <span>{isGuest ? t.trialConsent : t.consent}</span>
               </label>
@@ -554,7 +553,7 @@ export default function VoicePage() {
               variant="primary"
               type="submit"
               disabled={!canSubmit}
-              className="self-center px-8 disabled:cursor-not-allowed disabled:opacity-50"
+              className="self-center px-8"
             >
               {isSubmitting
                 ? isGuest
@@ -566,11 +565,11 @@ export default function VoicePage() {
             </Button>
 
             {trialAudioUrl && (
-              <div role="status" className="rounded-3xl bg-[#fff3e2]/80 p-5 night:bg-white/5">
-                <p className="mb-3 font-bold">{t.trialDone}</p>
+              <div role="status" className={noteClass}>
+                <p className="mb-3 font-semibold">{t.trialDone}</p>
                 <audio src={trialAudioUrl} controls autoPlay className="w-full" />
                 <div className="mt-4 text-center">
-                  <Button variant="secondary" href="/register" className="text-lg">
+                  <Button variant="secondary" href="/register">
                     {t.trialRegister}
                   </Button>
                 </div>

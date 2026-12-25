@@ -1,54 +1,74 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Button from "../components/Button";
-import Image from "next/image";
-import { clearSession, getToken } from "../utils/auth";
-import LoadingSpGeneric from "../components/LoadingSpinner";
 import ConnectAssistants from "../components/ConnectAssistants";
-import FeaturesOverview from "../components/FeaturesOverview";
-import ExperienceControls, {
-  useLanguagePreference,
-} from "../components/ExperienceControls";
+import LoadingSpGeneric from "../components/LoadingSpGeneric";
+import SiteHeader from "../components/SiteHeader";
+import StoryCard from "../components/StoryCard";
+import { useLanguagePreference } from "../components/ExperienceControls";
+import Character from "../world/cast";
+import Stage from "../world/Stage";
+import { sceneFromText } from "../world/story";
+import { clearSession, getToken, getUser } from "../utils/auth";
+import { fetchMyStories } from "../utils/stories";
+
+const TEXT = {
+  de: {
+    hello: (name) => (name ? `Hallo ${name}!` : "Hallo!"),
+    question: "Was erzählen wir heute?",
+    latest: "Zuletzt in deinem Regal",
+    features: "So funktioniert es",
+    logout: "Abmelden",
+    doors: {
+      generate: ["Geschichte schreiben", "Eine Idee reicht, Funke macht den Rest."],
+      mystories: ["Meine Geschichten", "Sami hat alle deine Bücher dabei."],
+      voice: ["Meine Vorlesestimme", "Bring Luna bei, wie du klingst."],
+    },
+  },
+  en: {
+    hello: (name) => (name ? `Hello ${name}!` : "Hello!"),
+    question: "What shall we tell today?",
+    latest: "Latest on your shelf",
+    features: "How it works",
+    logout: "Log out",
+    doors: {
+      generate: ["Write a story", "One idea is enough, Funke does the rest."],
+      mystories: ["My stories", "Sami carries all your books."],
+      voice: ["My reading voice", "Teach Luna how you sound."],
+    },
+  },
+};
+
+const DOORS = [
+  { key: "generate", hero: "funke", background: "#ffc24a" },
+  { key: "mystories", hero: "sami", background: "#c9b3ff" },
+  { key: "voice", hero: "luna", background: "#ffb3bd" },
+];
+
+const capitalize = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export default function Dashboard() {
   const router = useRouter();
-  const [firstName, setFirstName] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
   const [language] = useLanguagePreference();
-  const isGerman = language === "de";
+  const t = TEXT[language] || TEXT.de;
+  const [firstName, setFirstName] = useState("");
+  const [stories, setStories] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const checkAuth = () => {
-      const token = getToken();
-      const userData = localStorage.getItem("user");
-
-      if (!token) {
-        router.push("/");
-      } else if (userData) {
-        try {
-          const user = JSON.parse(userData);
-          // Change user.name to user.displayName since that's what's stored in localStorage
-          if (user && user.displayName) {
-            const firstNameOnly = user.displayName.split(" ")[0];
-            setFirstName(firstNameOnly);
-          } else {
-            // Handle case where user object doesn't have a displayName property
-            setFirstName("");
-          }
-        } catch (error) {
-          console.error("Error parsing user data:", error);
-          setFirstName("");
-        }
-      } else {
-        // If no user data but token exists
-        setFirstName("");
-      }
-
-      setIsLoading(false);
-    };
-
-    checkAuth();
+    if (!getToken()) {
+      router.push("/");
+      return;
+    }
+    // The login lives in browser storage, which is only there after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFirstName(capitalize(getUser()?.displayName?.split(" ")[0] || ""));
+    setIsLoading(false);
+    // The shelf is a bonus here; /mystories shows an error if loading fails.
+    fetchMyStories()
+      .then((all) => setStories(all.slice(0, 4)))
+      .catch((error) => console.error("Error fetching stories:", error));
   }, [router]);
 
   const handleLogout = () => {
@@ -60,87 +80,71 @@ export default function Dashboard() {
     return <LoadingSpGeneric />;
   }
 
+  // The newest story is on stage.
+  const latest = stories[0];
+  const scene = latest
+    ? sceneFromText(latest.prompt || latest.title)
+    : { hero: "funke", place: "forest", quest: "star" };
+
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20">
-        <ExperienceControls />
-      </div>
-      <div className="flex flex-col min-h-full items-center px-4 pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.5rem))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
-        <main className="flex w-full flex-1 flex-col items-center justify-center">
-          <Image
-            src="/kinderbuch.svg"
-            alt="Kinderbuch"
-            width={350}
-            height={200}
-            priority
-            className="w-[200px] sm:w-[390px] xl:w-[500px] h-auto mx-auto mb-6 sm:mb-12 night:invert night:hue-rotate-180"
-          />
+    <main className="bg-paper text-ink">
+      <Stage {...scene} className="min-h-[30rem]! sm:min-h-[max(40rem,46vw)]!" sceneClassName="h-[72%] sm:h-full">
+        <SiteHeader home="/dashboard">
+          <button type="button" onClick={handleLogout} className="min-h-11 px-1 font-semibold underline-offset-4 hover:underline">
+            {t.logout}
+          </button>
+        </SiteHeader>
+        <h1 className="px-4 pt-1 text-center font-display text-[clamp(1.9rem,1.2rem+3vw,3.5rem)] font-black leading-[1.05]">
+          {t.hello(firstName)}
+          <br className="sm:hidden" /> {t.question}
+        </h1>
+      </Stage>
 
-          <h1 className="text-xl sm:text-3xl font-black max-w-[16rem] sm:max-w-md mx-auto mb-6 sm:mb-10 leading-tight">
-            {firstName
-              ? firstName.charAt(0).toUpperCase() + firstName.slice(1)
-              : isGerman
-                ? "Hallo"
-                : "Hello"}
-            ,
-            <br />
-            {isGerman
-              ? "willkommen zu deiner zauberhaften Bibliothek!"
-              : "welcome to your magical library!"}
-          </h1>
-
-          <div className="w-full max-w-[15.5rem] sm:max-w-[17rem] font-black grid grid-cols-1 gap-3 sm:gap-4 mb-8 sm:mb-10">
-            <Button variant="primary" className="w-full" href="/generate">
-              {isGerman ? "Erstelle eine Geschichte" : "Create a story"} 📝
-            </Button>
-            <Button variant="secondary" className="w-full" href="/mystories">
-              {isGerman ? "Meine Geschichten" : "My stories"} 📚
-            </Button>
-            <Button variant="secondary" className="w-full" href="/voice">
-              {isGerman ? "Meine Vorlesestimme" : "My reading voice"} 🎙️
-            </Button>
-          </div>
-
-          <ConnectAssistants />
-        </main>
-
-        <footer className="mt-6 flex flex-col items-center text-xs font-bold">
-          <hr className="mb-3 w-24 border-t-2 border-current opacity-20" />
-          <div className="flex items-center gap-3">
-            <FeaturesOverview />
-            <span aria-hidden="true" className="opacity-50">
-              ·
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="uppercase tracking-widest opacity-70 transition-opacity hover:opacity-100 hover:underline hover:underline-offset-2 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-1"
+      <div>
+        <nav className="grid md:grid-cols-3">
+          {DOORS.map(({ key, hero, background }) => (
+            <Link
+              key={key}
+              href={`/${key}`}
+              className="group flex items-end justify-between gap-2 overflow-hidden pt-5 pl-5 text-[#2a1f45] outline-offset-[-6px] sm:pl-8 md:min-h-60 md:pt-8"
+              style={{ background }}
             >
-              Logout
-            </button>
+              <span className="self-start pb-6">
+                <span className="block font-display text-2xl font-black leading-[1.08] lg:text-3xl">{t.doors[key][0]}</span>
+                <span className="mt-2 block max-w-52 text-lg leading-snug">{t.doors[key][1]}</span>
+              </span>
+              <Character
+                name={hero}
+                prop
+                className="-mb-3 w-32 shrink-0 transition-transform duration-300 group-hover:-translate-y-2 lg:w-44"
+              />
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+          {stories.length > 0 && (
+            <section aria-labelledby="latest-heading" className="mb-14">
+              <h2 id="latest-heading" className="mb-6 font-display text-2xl font-black sm:text-3xl">
+                {t.latest}
+              </h2>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:gap-x-9 lg:grid-cols-4">
+                {stories.map((story) => (
+                  <StoryCard key={story._id} story={story} />
+                ))}
+              </div>
+            </section>
+          )}
+          <div className="rounded-[1.75rem] bg-wash p-6 sm:p-9">
+            <ConnectAssistants />
           </div>
-        </footer>
+          <p className="mt-8 text-center">
+            <Link href="/features" className="font-semibold underline decoration-2 underline-offset-4 hover:decoration-4">
+              {t.features}
+            </Link>
+          </p>
+        </div>
       </div>
-
-      <div className="fixed right-0 bottom-1/5 hidden md:block slide-in-rl">
-        <Image
-          src="/kids/girl.png"
-          alt=""
-          width={100}
-          height={400}
-          className="md:w-[160px] xl:w-[180px]"
-        />
-      </div>
-
-      <div className="fixed -left-5 top-2/7 xl:top-2/5 hidden md:block slide-in-lr">
-        <Image
-          src="/misc/boy-mag.png"
-          alt=""
-          width={100}
-          height={400}
-          className="md:w-[160px] xl:w-[180px]"
-        />
-      </div>
-    </div>
+    </main>
   );
 }

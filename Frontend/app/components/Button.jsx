@@ -1,9 +1,31 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 
+const VARIANTS = {
+  primary: "bg-tomato text-white shadow-[0_4px_0_0_var(--color-tomato-edge)] hover:brightness-110",
+  secondary: "bg-paper text-ink shadow-[0_4px_0_0_var(--color-paper-edge)] hover:brightness-[1.03] night:hover:brightness-125",
+  quiet: "underline decoration-2 underline-offset-4 hover:decoration-4",
+};
+
+const SIZES = {
+  md: "min-h-12 px-6 py-2.5 text-lg",
+  sm: "min-h-11 px-4 py-1.5 text-base",
+};
+
+let clickSound;
+
+const playClick = () => {
+  clickSound ??= new Audio("/sounds/click.mp3");
+  clickSound.volume = 0.5;
+  clickSound.currentTime = 0;
+  // Browsers may refuse to play; the click works without sound too.
+  clickSound.play()?.catch(() => {});
+};
+
+// A button cut from paper that can be pressed down. With `href` it is a link.
 export default function Button({
   variant = "primary",
+  size = "md",
   children,
   href,
   onClick,
@@ -11,80 +33,24 @@ export default function Button({
   disabled,
   ...rest
 }) {
-  const audioRef = useRef(null);
+  const classes = `inline-flex items-center justify-center gap-2.5 rounded-2xl text-center font-semibold leading-tight transition ${
+    variant === "quiet" ? "" : "active:translate-y-[3px] active:shadow-none"
+  } ${SIZES[size]} ${VARIANTS[variant]} ${disabled ? "cursor-not-allowed opacity-60" : ""} ${className}`;
 
-  useEffect(() => {
-    // Create audio element once when component mounts
-    audioRef.current = new Audio("/sounds/click.mp3");
-    audioRef.current.volume = 0.5; // Adjust volume (0.0 to 1.0)
-  }, []);
-
-  const handleClick = (e) => {
-    // Play sound
-    audioRef.current
-      .play()
-      .catch((error) => console.log("Audio play failed:", error));
-    // Call original onClick if provided
-    if (onClick) onClick(e);
+  const handleClick = (event) => {
+    playClick();
+    onClick?.(event);
   };
-
-  const baseClasses =
-    "px-4 py-1 sm:py-1.5 rounded-[1.7rem] text-base sm:text-lg shadow-[0_4px_0_0_rgba(0,0,0,1)]";
-  let variantClasses = "";
-
-  if (variant === "primary") {
-    variantClasses =
-      "bg-[image:var(--peace)] text-[#2c2c2c] ring-2 hover:filter hover:saturate-190 active:filter active:saturate-190 " +
-      "transition ease-in-out duration-250 hover-glitter active:scale-95";
-  } else if (variant === "secondary") {
-    variantClasses =
-      "bg-[image:var(--curiosity)] text-[#2c2c2c] ring-2 hover:filter hover:saturate-190 active:filter active:saturate-190 " +
-      "transition ease-in-out duration-250 hover-glitter active:scale-95";
-  } else if (variant === "tertiary") {
-    variantClasses =
-      "underline shadow-none ring-none " +
-      "hover:bg-gradient-to-r hover:from-violet-600 hover:via-pink-500 hover:to-violet-600 " +
-      "active:bg-gradient-to-r active:from-violet-600 active:via-pink-500 active:to-violet-600 " +
-      "hover:text-white active:text-white hover:no-underline active:no-underline " +
-      "hover:scale-105 active:scale-95 " +
-      "hover:shadow-lg hover:shadow-pink-500/25 active:shadow-lg active:shadow-pink-500/25 " +
-      "transition-all duration-300 ease-out hover-sparkle";
-  } else if (variant === "quaternary") {
-    variantClasses =
-      "bg-[image:var(--calm)] text-[#2c2c2c] ring-2 hover:filter hover:saturate-190 active:filter active:saturate-190 " +
-      "transition ease-in-out duration-250 hover-glitter active:scale-95";
-  } else if (variant === "glow") {
-    variantClasses =
-      "bg-gradient-to-r from-pink-400 via-fuchsia-500 to-orange-300 text-white ring-2 ring-pink-200 " +
-      "shadow-[0_0_24px_rgba(236,72,153,0.55),0_4px_0_0_rgba(0,0,0,1)] " +
-      "transition duration-250 hover:scale-105 hover:shadow-[0_0_34px_rgba(236,72,153,0.75),0_4px_0_0_rgba(0,0,0,1)] active:scale-95";
-  }
-
-  const classes = `${baseClasses} ${variantClasses} ${className} ${
-    disabled ? "opacity-70 cursor-not-allowed" : ""
-  }`;
 
   if (href) {
     return (
-      <Link href={href}>
-        <button
-          className={classes}
-          onClick={handleClick} // Fix: only call handleClick once
-          disabled={disabled}
-          {...rest}
-        >
-          {children}
-        </button>
+      <Link href={href} className={classes} onClick={handleClick} {...rest}>
+        {children}
       </Link>
     );
   }
   return (
-    <button
-      className={classes}
-      onClick={handleClick} // Fix: only call handleClick once
-      disabled={disabled}
-      {...rest}
-    >
+    <button className={classes} onClick={handleClick} disabled={disabled} {...rest}>
       {children}
     </button>
   );

@@ -1,60 +1,41 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import toast from "react-hot-toast";
 import StoryCard from "../components/StoryCard";
 import Button from "../components/Button";
 import LoadingSpGeneric from "../components/LoadingSpGeneric";
-import ExperienceControls, {
-  useLanguagePreference,
-} from "../components/ExperienceControls";
-import { getToken, getUser, handleExpiredSession, isAuthError } from "../utils/auth";
-import { deleteStory } from "../utils/stories";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8082";
+import SiteHeader from "../components/SiteHeader";
+import { useLanguagePreference } from "../components/ExperienceControls";
+import Character from "../world/cast";
+import { placeStyle } from "../world/scenes";
+import { getToken } from "../utils/auth";
+import { deleteStory, fetchMyStories } from "../utils/stories";
 
 const TEXT = {
   de: {
     title: "Meine Geschichten",
-    empty: "Du hast noch keine Geschichten erstellt.",
-    create: "Geschichte erstellen ✨",
-    newStory: "Neue Geschichte ✨",
-    back: "Zurück",
+    empty: "Samis Regal ist noch leer.",
+    emptyHint: "Schreib deine erste Geschichte, dann stellt Sami sie hier hinein.",
+    create: "Geschichte erstellen",
+    newStory: "Neue Geschichte",
+    back: "Übersicht",
     loadFailed: "Deine Geschichten konnten nicht geladen werden.",
     deleted: "Geschichte gelöscht.",
     deleteFailed: "Die Geschichte konnte nicht gelöscht werden.",
   },
   en: {
     title: "My stories",
-    empty: "You haven't created any stories yet.",
-    create: "Create a story ✨",
-    newStory: "New story ✨",
-    back: "Back",
+    empty: "Sami’s shelf is still empty.",
+    emptyHint: "Write your first story and Sami will put it here.",
+    create: "Create a story",
+    newStory: "New story",
+    back: "Overview",
     loadFailed: "Your stories could not be loaded.",
     deleted: "Story deleted.",
     deleteFailed: "The story could not be deleted.",
   },
 };
-
-function BackArrow() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M19 12H5M12 19l-7-7 7-7" />
-    </svg>
-  );
-}
 
 export default function MyStories() {
   const router = useRouter();
@@ -66,29 +47,13 @@ export default function MyStories() {
 
   useEffect(() => {
     const loadStories = async () => {
-      const token = getToken();
-      const userId = getUser()?.id;
-
-      if (!token) {
+      if (!getToken()) {
         router.push("/");
         return;
       }
 
       try {
-        // The backend returns the newest story first.
-        const response = await fetch(`${API_BASE_URL}/api/stories/user/${userId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (isAuthError(response.status)) {
-          handleExpiredSession();
-          return;
-        }
-        if (!response.ok) {
-          throw new Error(`Loading stories failed with ${response.status}`);
-        }
-
-        setStories(await response.json());
+        setStories(await fetchMyStories());
       } catch (err) {
         console.error("Error fetching stories:", err);
         setLoadError(true);
@@ -118,86 +83,46 @@ export default function MyStories() {
     }
   };
 
-  const handleBackToDashboard = () => {
-    router.push("/dashboard");
-  };
-
   if (isLoading) {
     return <LoadingSpGeneric />;
   }
 
   return (
-    <div className="flex h-full flex-col justify-between overflow-hidden px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 sm:pt-8 lg:px-8">
-      {/* On phones the cat would sit on top of the cards and buttons. */}
-      <div className="pointer-events-none fixed right-0 bottom-0 z-0 hidden md:block">
-        <Image
-          src="/misc/cat.png"
-          alt=""
-          width={140}
-          height={400}
-          className="md:w-[150px] xl:w-[170px]"
-          priority
-        />
-      </div>
+    <div className="place pb-16" style={placeStyle("town")}>
+      <SiteHeader back={{ href: "/dashboard", label: t.back }} />
 
-      <div className="relative mb-4 flex flex-col items-center gap-3 text-center sm:block">
-        <div className="self-end sm:absolute sm:top-0 sm:right-0">
-          <ExperienceControls />
+      <main className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="flex items-end justify-between gap-4">
+          <h1 className="py-6 font-display text-[clamp(2.25rem,1.4rem+3.4vw,4.25rem)] font-black leading-none sm:py-8">
+            {t.title}
+          </h1>
+          <Character name="sami" prop className="-mb-[9px] hidden w-44 shrink-0 sm:block" />
         </div>
-        <h1 className="text-2xl font-black sm:pt-4 sm:text-4xl">{t.title}</h1>
-      </div>
 
-      {stories.length === 0 ? (
-        <div className="mb-16 flex w-full flex-grow flex-col items-center justify-center pb-[env(safe-area-inset-bottom)]">
-          <div className="text-center">
-            <Image
-              src="/kids/nostory.png"
-              alt=""
-              width={200}
-              height={200}
-              className="mx-auto mb-6 w-[150px] sm:w-[200px] xl:w-sm"
-            />
-            <p className="mb-8 text-2xl sm:text-3xl">{loadError ? t.loadFailed : t.empty}</p>
-          </div>
-          <div className="flex gap-4 font-black">
-            <Button
-              variant="primary"
-              onClick={handleBackToDashboard}
-              className="flex items-center justify-center"
-              aria-label={t.back}
-            >
-              <BackArrow />
-            </Button>
-            <Button variant="secondary" href="/generate" className="min-w-66 font-black">
-              {t.create}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="w-full flex-1 overflow-y-auto pt-1 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#4343433c] hover:[&::-webkit-scrollbar-thumb]:bg-[#43434359] [&::-webkit-scrollbar-track]:bg-transparent">
-            <div className="mx-auto grid w-full max-w-md grid-cols-1 gap-6 md:max-w-none md:grid-cols-2 lg:grid-cols-3">
-              {stories.map((story) => (
-                <StoryCard key={story._id} story={story} onDelete={handleDelete} />
-              ))}
+        <div className="rounded-[1.75rem] bg-paper p-5 text-ink sm:p-9">
+          {stories.length === 0 ? (
+            <div className="flex flex-col items-center py-6 text-center">
+              <Character name="sami" mood={loadError ? "wow" : "smile"} className="w-52" />
+              <p className="mt-6 font-display text-2xl font-black sm:text-3xl">
+                {loadError ? t.loadFailed : t.empty}
+              </p>
+              {!loadError && <p className="mt-2 max-w-sm text-lg leading-snug">{t.emptyHint}</p>}
+              <Button href="/generate" className="mt-6">{t.create}</Button>
             </div>
-          </div>
-          <div className="sticky bottom-0 z-10 flex justify-center gap-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] font-black">
-            <Button
-              variant="primary"
-              onClick={handleBackToDashboard}
-              className="flex items-center justify-center gap-2"
-              aria-label={t.back}
-            >
-              <BackArrow />
-              <span className="hidden sm:inline">{t.back}</span>
-            </Button>
-            <Button variant="secondary" href="/generate" className="whitespace-nowrap">
-              {t.newStory}
-            </Button>
-          </div>
-        </>
-      )}
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 sm:gap-x-9 sm:gap-y-9 lg:grid-cols-4 xl:grid-cols-5">
+                {stories.map((story) => (
+                  <StoryCard key={story._id} story={story} onDelete={handleDelete} as="h2" />
+                ))}
+              </div>
+              <div className="mt-10 flex justify-center">
+                <Button href="/generate">{t.newStory}</Button>
+              </div>
+            </>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

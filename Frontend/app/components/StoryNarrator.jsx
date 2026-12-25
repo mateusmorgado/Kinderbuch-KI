@@ -3,13 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { fetchNarration } from "../utils/stories";
 import { getVoice } from "../utils/voice";
+import Character from "../world/cast";
+import Button from "./Button";
+import Icon from "./Icons";
 import { useLanguagePreference } from "./ExperienceControls";
 
 const TEXT = {
   de: {
-    heading: "Vorlesen lassen",
+    heading: "Luna liest vor",
     voices: { female: "Erzählerin", male: "Erzähler", mine: "Meine Stimme" },
-    recordOwn: "Mit deiner eigenen Stimme vorlesen? Nimm sie hier auf →",
+    recordOwn: "Mit deiner eigenen Stimme vorlesen? Nimm sie hier auf.",
     chooseVoice: "Stimme wählen",
     play: "Vorlesen",
     loading: "Die Stimme macht sich bereit …",
@@ -17,9 +20,9 @@ const TEXT = {
     player: (voice) => `Die Geschichte, vorgelesen: ${voice}`,
   },
   en: {
-    heading: "Read it to me",
+    heading: "Luna reads aloud",
     voices: { female: "Female voice", male: "Male voice", mine: "My voice" },
-    recordOwn: "Want it read in your own voice? Record it here →",
+    recordOwn: "Want it read in your own voice? Record it here.",
     chooseVoice: "Choose a voice",
     play: "Read aloud",
     loading: "The voice is getting ready …",
@@ -42,6 +45,7 @@ export default function StoryNarrator({ storyId, title, text }) {
   const [audioUrl, setAudioUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
   // Guests have no saved voice; they get a link to try one instead.
   const [ownVoice, setOwnVoice] = useState(storyId ? undefined : null);
   const urls = useRef({});
@@ -117,83 +121,78 @@ export default function StoryNarrator({ storyId, title, text }) {
   return (
     <section
       aria-label={t.heading}
-      className="mt-7 rounded-3xl border-2 border-black/10 bg-[#fff3e2]/80 p-4 sm:p-5 night:border-white/10 night:bg-white/5"
+      className="flex flex-col gap-x-6 gap-y-3 rounded-3xl bg-wash p-4 sm:flex-row sm:items-center sm:p-5"
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="mr-auto text-xs font-black uppercase tracking-[0.2em] text-[#8a6b55] night:text-[#c9b8e8]">
-          🎧 {t.heading}
-        </h2>
-        <div
-          role="radiogroup"
-          aria-label={t.chooseVoice}
-          className="flex flex-wrap rounded-full bg-white/80 p-1 ring-2 ring-black/10 night:bg-white/10 night:ring-white/15"
-        >
-          {voices.map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={voice === option}
-              onClick={() => chooseVoice(option)}
-              className={`rounded-full px-3 py-1.5 text-sm font-bold transition focus:outline-none focus:ring-4 focus:ring-pink-300 ${
-                voice === option
-                  ? "bg-[#ed8d58] text-white shadow"
-                  : "text-[#6d5b4d] hover:bg-[#f7c898]/40 night:text-[#e3d7fa] night:hover:bg-white/10"
-              }`}
-            >
-              {voiceLabel(option)}
-            </button>
-          ))}
-        </div>
-        {!audioUrl && !isLoading && (
-          <button
-            type="button"
-            onClick={() => load(voice)}
-            className="flex items-center gap-2 rounded-full bg-[image:var(--peace)] px-5 py-2 text-base font-black text-[#2c2c2c] shadow-[0_3px_0_0_rgba(0,0,0,1)] ring-2 ring-black/80 transition hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-pink-300"
-          >
-            <span aria-hidden="true">▶</span> {t.play}
-          </button>
-        )}
+      {/* Luna moves her mouth for as long as the recording plays. */}
+      <div className="flex items-center gap-4 self-start sm:self-center">
+        <Character name="luna" portrait mood={isPlaying ? "talk" : "smile"} className="w-20 shrink-0 sm:w-28" />
+        <h2 className="font-display text-xl font-black sm:hidden">{t.heading}</h2>
       </div>
 
-      {isLoading && (
-        <div role="status" className="mt-4 flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="h-5 w-5 animate-spin rounded-full border-[3px] border-[#ed8d58] border-t-transparent"
-          />
-          <p className="text-sm font-bold">
-            {t.loading}{" "}
-            <span className="font-normal opacity-70">{t.loadingHint}</span>
-          </p>
+      <div className="min-w-0 flex-1">
+        <h2 className="mb-2.5 hidden font-display text-xl font-black sm:block">{t.heading}</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <div role="radiogroup" aria-label={t.chooseVoice} className="flex flex-wrap gap-1.5">
+            {voices.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={voice === option}
+                onClick={() => chooseVoice(option)}
+                className={`min-h-11 rounded-xl border-2 px-3.5 font-semibold transition ${
+                  voice === option ? "border-ink bg-ink text-paper" : "border-ink/25 hover:border-ink/60"
+                }`}
+              >
+                {voiceLabel(option)}
+              </button>
+            ))}
+          </div>
+          {!audioUrl && !isLoading && (
+            <Button type="button" size="sm" onClick={() => load(voice)}>
+              <Icon name="play" filled className="h-4 w-4" /> {t.play}
+            </Button>
+          )}
         </div>
-      )}
 
-      {audioUrl && (
-        <audio
-          ref={audioRef}
-          key={audioUrl}
-          src={audioUrl}
-          controls
-          aria-label={t.player(voiceLabel(voice))}
-          className="mt-4 w-full"
-        />
-      )}
+        {isLoading && (
+          <div role="status" className="mt-3 flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="spin h-5 w-5 shrink-0 rounded-full border-[3px] border-current border-t-transparent"
+            />
+            <p className="font-semibold">
+              {t.loading} <span className="font-normal">{t.loadingHint}</span>
+            </p>
+          </div>
+        )}
 
-      {ownVoice === null && (
-        <Link
-          href="/voice"
-          className="mt-3 inline-block text-sm font-bold text-[#b85c3d] underline-offset-4 hover:underline night:text-[#f4a77f]"
-        >
-          🎙️ {t.recordOwn}
-        </Link>
-      )}
+        {audioUrl && (
+          <audio
+            ref={audioRef}
+            key={audioUrl}
+            src={audioUrl}
+            controls
+            aria-label={t.player(voiceLabel(voice))}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onEnded={() => setIsPlaying(false)}
+            className="mt-3 w-full"
+          />
+        )}
 
-      {error && (
-        <p role="alert" className="mt-3 text-sm font-bold text-red-700 night:text-red-300">
-          {error}
-        </p>
-      )}
+        {ownVoice === null && (
+          <Link href="/voice" className="mt-3 inline-block font-semibold underline decoration-2 underline-offset-4 hover:decoration-4">
+            {t.recordOwn}
+          </Link>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-3 font-semibold text-danger">
+            {error}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

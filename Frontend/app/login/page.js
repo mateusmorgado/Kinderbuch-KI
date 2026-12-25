@@ -1,18 +1,14 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import Button from "../components/Button";
 import InputField from "../components/InputField";
 import FormScreen, { FormLink } from "../components/FormScreen";
-import ExperienceControls, {
-  useLanguagePreference,
-} from "../components/ExperienceControls";
+import { useLanguagePreference } from "../components/ExperienceControls";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import api from "../utils/api";
 import { saveSession } from "../utils/auth";
-import Image from "next/image";
 
 const TEXT = {
   de: {
@@ -63,6 +59,8 @@ export default function Login() {
     password: "",
   });
 
+  const [isTypingPassword, setIsTypingPassword] = useState(false);
+
   const mutation = useMutation({
     mutationFn: loginUser,
     onSuccess: (data) => {
@@ -92,36 +90,16 @@ export default function Login() {
   return (
     <FormScreen
       onSubmit={handleSubmit}
-      header={
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-base font-bold shadow-md ring-2 ring-black/10 transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-4 focus:ring-pink-300 night:bg-white/10 night:ring-white/20 night:hover:bg-white/20"
-          >
-            <span aria-hidden="true">←</span> {t.home}
-          </Link>
-          <ExperienceControls />
-        </div>
-      }
+      back={{ href: "/", label: t.home }}
+      place="forest"
+      guest="funke"
+      shy={isTypingPassword}
       title={t.title}
       subtitle={t.subtitle}
-      decoration={
-        <div className="pointer-events-none fixed bottom-0 left-2 z-0 hidden md:left-10 md:block xl:left-25">
-          <Image
-            src="/misc/dog.png"
-            alt=""
-            width={140}
-            height={400}
-            className="md:w-[220px] xl:w-[240px]"
-            priority
-          />
-        </div>
-      }
       actions={
         <Button
           type="submit"
-          variant="secondary"
-          className="w-full max-w-xs py-4 font-black"
+          className="w-full"
           disabled={mutation.isPending}
         >
           {mutation.isPending ? t.submitting : t.submit}
@@ -151,6 +129,8 @@ export default function Login() {
         required
         value={formData.password}
         onChange={handleChange}
+        onFocus={() => setIsTypingPassword(true)}
+        onBlur={() => setIsTypingPassword(false)}
         autoComplete="current-password"
         placeholder={t.passwordPlaceholder}
       />

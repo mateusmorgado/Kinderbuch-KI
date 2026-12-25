@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Character from "../world/cast";
+import Button from "./Button";
 import { useLanguagePreference } from "./ExperienceControls";
 
 const TEXT = {
@@ -45,7 +47,7 @@ export default function ConfirmDeleteDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2a1f45]/60 p-4"
       onClick={() => !isDeleting && onCancel()}
     >
       <div
@@ -53,36 +55,23 @@ export default function ConfirmDeleteDialog({
         aria-modal="true"
         aria-labelledby="delete-story-title"
         aria-describedby="delete-story-body"
-        className="w-full max-w-sm rounded-[2rem] border-2 border-black/10 bg-[#fffaf1] p-7 text-center text-[#3d332d] shadow-[0_18px_50px_rgba(61,43,30,0.25)] night:border-white/10 night:bg-[#221d33] night:text-[#efe6ff]"
+        className="sheet w-full max-w-sm p-7 text-center"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-2xl">
-          🗑️
-        </div>
-        <h2 id="delete-story-title" className="mb-2 text-2xl font-black">
+        <Character name="sami" mood="wow" className="mx-auto mb-4 w-32" />
+        <h2 id="delete-story-title" className="font-display text-2xl font-black leading-tight">
           {title || t.confirmTitle}
         </h2>
-        <p id="delete-story-body" className="mb-7 opacity-80">
+        <p id="delete-story-body" className="mt-2 mb-6 leading-snug">
           {body || t.confirmBody}
         </p>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
-          <button
-            ref={cancelRef}
-            type="button"
-            onClick={onCancel}
-            disabled={isDeleting}
-            className="rounded-full px-5 py-2.5 font-bold ring-2 ring-black/15 transition hover:bg-black/5 focus:outline-none focus:ring-4 focus:ring-pink-300 night:ring-white/25 night:hover:bg-white/10"
-          >
+          <Button ref={cancelRef} variant="secondary" size="sm" type="button" onClick={onCancel} disabled={isDeleting} className="bg-wash!">
             {t.cancel}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={isDeleting}
-            className="rounded-full bg-red-600 px-5 py-2.5 font-bold text-white shadow-[0_3px_0_0_rgba(0,0,0,0.8)] transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300 disabled:opacity-70"
-          >
+          </Button>
+          <Button size="sm" type="button" onClick={onConfirm} disabled={isDeleting}>
             {isDeleting ? t.deleting : t.confirm}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

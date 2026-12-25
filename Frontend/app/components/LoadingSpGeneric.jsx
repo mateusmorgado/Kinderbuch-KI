@@ -1,18 +1,17 @@
 "use client";
-
+import Character from "../world/cast";
 import { useLanguagePreference } from "./ExperienceControls";
 
+// A whole page is loading: Sami is on the way.
 export default function LoadingSpGeneric() {
   const [language] = useLanguagePreference();
 
   return (
-    <div className="fixed inset-0 bg-white/15 night:bg-black/30 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="text-center">
-        <div className="animate-bounce mb-4">
-          <span className="text-6xl">🌟</span>
-        </div>
-        <p className="text-3xl font-semibold text-gray-700 night:text-gray-200">
-          {language === "de" ? "Wunder werden geladen ..." : "Loading wonders ..."}
+    <div className="place flex items-center justify-center p-4">
+      <div role="status" className="text-center">
+        <Character name="sami" prop className="mx-auto w-52" />
+        <p className="mt-4 font-display text-2xl font-black">
+          {language === "de" ? "Sami holt deine Bücher ..." : "Sami is fetching your books ..."}
         </p>
       </div>
     </div>
