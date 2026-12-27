@@ -144,7 +144,7 @@ export default function StoryDetail() {
             alt=""
             width={160}
             height={160}
-            className="mb-6"
+            className="fade-bottom mb-6"
           />
           <h1 className="mb-2 text-2xl font-black">{t.notFound}</h1>
           <p className="mb-8 opacity-75">{t.notFoundHint}</p>

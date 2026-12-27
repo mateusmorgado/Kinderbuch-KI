@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
 import { useLanguagePreference } from "./ExperienceControls";
+import { storyCover } from "../utils/storyCover";
 
 const TEXT = {
   de: {
@@ -37,6 +38,7 @@ export default function StoryCard({ story, onDelete }) {
     firstText.length > 100 ? `${firstText.substring(0, 100)} ...` : firstText;
   // Illustration saved with the story, if any
   const coverImage = story.content.find((section) => section.image)?.image;
+  const cover = storyCover(story);
 
   const handleConfirmDelete = async () => {
     setIsDeleting(true);
@@ -63,19 +65,32 @@ export default function StoryCard({ story, onDelete }) {
         className="block h-full rounded-xl bg-[image:var(--peace)] p-[3px] transition-transform duration-300 hover:scale-[1.02] focus:outline-none focus-visible:ring-4 focus-visible:ring-pink-300"
       >
         <div className="flex h-full flex-col overflow-hidden rounded-lg bg-[rgba(255,255,255,0.92)] shadow-[inset_0px_4px_20px_0px_rgba(0,10,120,0.15)] backdrop-blur-md night:bg-[#221d33]/95 night:text-[#efe6ff]">
-          {coverImage && (
+          {coverImage ? (
             <Image
               src={coverImage}
               alt=""
               width={400}
               height={200}
               unoptimized
-              className="h-36 w-full object-cover"
+              className="h-40 w-full object-cover object-[50%_25%]"
             />
+          ) : (
+            <div
+              className="h-40 overflow-hidden"
+              style={{ backgroundImage: cover.background }}
+            >
+              <Image
+                src={cover.character}
+                alt=""
+                width={180}
+                height={240}
+                className="mx-auto mt-4 h-auto w-40 transition-transform duration-300 group-hover:-translate-y-1.5"
+              />
+            </div>
           )}
           <div className="flex-1 p-5">
-            <h3 className="truncate pr-8 text-xl font-bold">{story.title}</h3>
-            <p className="mb-3 text-sm text-gray-500 night:text-[#c9b8e8]">
+            <h3 className="line-clamp-2 text-xl font-bold leading-snug">{story.title}</h3>
+            <p className="mt-1 mb-3 text-sm text-gray-500 night:text-[#c9b8e8]">
               {formattedDate}
             </p>
             <p className="line-clamp-3 text-sm text-gray-800 night:text-[#efe6ff]/85">
@@ -99,9 +114,7 @@ export default function StoryCard({ story, onDelete }) {
         onClick={() => setShowConfirmDialog(true)}
         aria-label={t.delete(story.title)}
         title={t.delete(story.title)}
-        className={`absolute right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-red-700 shadow-md ring-2 ring-black/10 transition hover:scale-110 hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-300 night:bg-[#2d2742] night:text-red-300 ${
-          coverImage ? "top-3" : "top-4"
-        }`}
+        className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-red-700 shadow-md ring-2 ring-black/10 transition hover:scale-110 hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-300 night:bg-[#2d2742] night:text-red-300"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
