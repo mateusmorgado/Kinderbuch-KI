@@ -6,22 +6,16 @@ Kinderbuch ("children's book" in German) is a full-stack AI web app: Gemini writ
 
 **[Try the live app](https://kinderbuch-ki.vercel.app)** (no sign-up needed) · **[Features & tech tour](https://kinderbuch-ki.vercel.app/features)**
 
-![The landing page: the sentence "A little dragon finds a lost star in the magic forest" made of word tiles, above the scene it describes](docs/screenshots/landing.jpg)
+![The Kinderbuch features page, with live demos of streaming, illustrations, narration and the MCP integration](docs/screenshots/features.jpg)
 
 ## At a glance
 
 - **Full stack, deployed and running:** Next.js 16 / React 19 on Vercel, an Express API on Google Cloud Run, MongoDB Atlas.
 - **Three AI services in one product:** Gemini for text and images, ElevenLabs for speech and voice cloning, and an MCP server so other AI assistants can use the app.
 - **Built for production:** OAuth 2.1 with PKCE, rate limits on every paid API call, caching, and 100+ automated tests running in CI on every pull request.
-- **A UI with its own world:** four characters and four places, all drawn in code, that act out whatever story you type. Responsive down to small phones, day and night, German and English, keyboard support and reduced motion.
+- **Polished UI:** responsive down to small phones, a day and night theme, German and English, keyboard support and reduced motion.
 
 ## Features
-
-### A sentence you can play with
-
-The landing page is the product in miniature. Tap a word to swap the hero, the place or what happens, and the picture opens up again like a pop-up book. One click then writes exactly that story. While you type your own idea, the scene changes with your words.
-
-Four characters run the place, and each has a job: Funke the dragon writes, Fips the fox paints, Luna the moon cat reads aloud, and Sami the snail carries your library.
 
 ### Stories written live
 
@@ -54,7 +48,7 @@ The backend is also an [MCP](https://modelcontextprotocol.io) server. After a on
 
 The whole app has a night theme and works on phones, including small screens and notched displays. Everything is available in German and English.
 
-<img src="docs/screenshots/mobile.jpg" alt="The landing page at night, a story and the Create page on a phone" width="640">
+<img src="docs/screenshots/mobile.jpg" alt="The landing page in night mode and a story page on a phone" width="560">
 
 ## Tech stack
 
@@ -90,7 +84,6 @@ Backend/
   mcp/            server.js (tools), oauth.js (login and tokens), index.js (routes)
   __tests__/      Jest tests against an in-memory MongoDB
 Frontend/
-  app/world/      the characters, the places and the story kit behind them
   app/            pages: landing, generate, story/[id], mystories, voice, features
   app/components/ shared UI (narrator, story cards, theme and language controls)
   __tests__/      Jest tests for streaming, auth, narration and voice helpers
@@ -98,7 +91,6 @@ Frontend/
 
 ## Engineering decisions
 
-- **Illustrations as code.** The characters and places are React components that draw SVG from one small set of rules (one light direction, one palette, one way to build a face). That replaced about 24 MB of images, and it is why they can blink, follow the pointer, talk while a narration plays and change colour at night. `sceneFromText` picks a hero, a place and an event from the words of a story, so every book gets a cover instantly and without an AI call. It is covered by unit tests.
 - **Streaming instead of waiting.** A story took several seconds to generate, with nothing on screen. The API now reads Gemini's server-sent events and forwards each piece as newline-delimited JSON (`text`, `done`, `error`), which the browser renders as it arrives. An `error` event mid-stream and a dropped connection are both handled, so the user never sees half a story without an explanation.
 - **Keeping AI costs under control.** Every endpoint that costs money (story, image, narration, voice cloning, login) has a rate limit per IP or per account. Narrations are cached in MongoDB, so a story is only ever sent to ElevenLabs once per voice. Guests can only request a few new narrations per hour.
 - **An MCP server with real OAuth.** Claude and ChatGPT connect through OAuth 2.1 with PKCE and dynamic client registration. The user logs in on a Kinderbuch page, and the assistant receives short-lived access tokens with rotating refresh tokens. MCP tokens are signed with their own key, so they can never be used as a website login and the other way round.

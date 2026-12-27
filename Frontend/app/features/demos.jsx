@@ -1,14 +1,10 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   useLanguagePreference,
   useNightMode,
 } from "../components/ExperienceControls";
-import Button from "../components/Button";
-import Icon from "../components/Icons";
-import StoryCard from "../components/StoryCard";
-import Character from "../world/cast";
-import Scene, { placeStyle } from "../world/scenes";
 
 // Starts animations only once a demo scrolls into view.
 export function useInView(options = { threshold: 0.35 }) {
@@ -54,7 +50,7 @@ const pick = (text, language) => text[language] ?? text.de;
 
 const SAMPLE_STORY = {
   de: "Es war einmal ein kleiner Drache namens Funke, der Angst vor der Dunkelheit hatte. Jede Nacht zählte er die Sterne, bis eines Abends ein Glühwürmchen an sein Fenster klopfte. „Komm mit“, flüsterte es, „die Nacht ist voller Lichter, du musst nur hinsehen.“ Und Funke flog los.",
-  en: "Once upon a time there was a little dragon called Funke who was afraid of the dark. Every night he counted the stars, until one evening a firefly tapped on his window. “Come with me,” it whispered, “the night is full of lights, you only have to look.” And Funke flew off.",
+  en: "Once upon a time there was a little dragon called Spark who was afraid of the dark. Every night he counted the stars, until one evening a firefly tapped on his window. “Come with me,” it whispered, “the night is full of lights, you only have to look.” And Spark flew off.",
 };
 
 // Story text appearing word by word, like the real streaming endpoint.
@@ -88,67 +84,86 @@ export function StreamingDemo() {
   return (
     <div
       ref={ref}
-      className="relative min-h-80 font-display text-xl leading-relaxed"
+      className="relative min-h-[13rem] rounded-2xl bg-white/70 p-4 pb-10 text-[0.95rem] leading-relaxed night:bg-black/20"
     >
       {words.slice(0, count).map((word, index) => (
         <span key={`${run}-${index}`} className="ink-in">
           {word}{" "}
         </span>
       ))}
-      {!done && <span className="quill-cursor" />}
+      {!done && <span className="quill-cursor">✒️</span>}
       {done && (
         <button
           type="button"
           onClick={() => setRun((value) => value + 1)}
-          className="ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 align-middle font-sans text-base font-semibold underline underline-offset-4"
+          className="absolute bottom-2 right-2 rounded-full px-3 py-1 text-xs font-bold opacity-70 ring-1 ring-current/30 transition hover:opacity-100"
         >
-          <Icon name="replay" className="h-4 w-4" /> {language === "en" ? "Replay" : "Nochmal"}
+          ↻ {language === "en" ? "Replay" : "Nochmal"}
         </button>
       )}
     </div>
   );
 }
 
-// A picture that gets its colours from left to right, as if it were painted.
+// A picture that "develops" from a blurry sketch into the final image.
 export function IllustrationDemo() {
   const [language] = useLanguagePreference();
   const [ref, inView] = useInView();
   const reduced = useReducedMotion();
-  const [isPainted, setIsPainted] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
-    if (!inView) return undefined;
-    const timer = setTimeout(() => setIsPainted(true), reduced ? 0 : 300);
-    return () => clearTimeout(timer);
-  }, [inView, reduced]);
+    if (!inView) return;
+    if (reduced) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setProgress(100);
+      return;
+    }
+    setProgress(0);
+    let current = 0;
+    const timer = setInterval(() => {
+      current = Math.min(100, current + 2);
+      setProgress(current);
+      if (current >= 100) clearInterval(timer);
+    }, 55);
+    return () => clearInterval(timer);
+  }, [inView, reduced, run]);
 
-  const repaint = () => {
-    setIsPainted(false);
-    setTimeout(() => setIsPainted(true), 600);
-  };
-  const scene = { hero: "fips", place: "sea", quest: "star", still: true };
+  const blur = Math.round((1 - progress / 100) * 18);
+  const done = progress >= 100;
 
   return (
     <button
       ref={ref}
       type="button"
-      onClick={repaint}
+      onClick={() => done && setRun((value) => value + 1)}
       aria-label={language === "en" ? "Paint the picture again" : "Bild nochmal malen"}
-      className="relative block aspect-[4/3] w-full overflow-hidden rounded-3xl"
-      style={{ ...placeStyle("sea"), background: "#fffdf8" }}
+      className="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[image:var(--curiosity)] "
     >
-      <span className="absolute inset-0 opacity-45 contrast-75 grayscale">
-        <Scene {...scene} />
-      </span>
-      <span
-        className="absolute inset-0"
+      <Image
+        src="/misc/dragon.webp"
+        alt=""
+        fill
+        sizes="(min-width: 768px) 360px, 90vw"
+        className="object-contain p-4 transition-[filter] duration-100"
         style={{
-          background: "var(--place-sky)",
-          clipPath: isPainted ? "polygon(0 0, 115% 0, 100% 100%, 0 100%)" : "polygon(0 0, 0 0, -15% 100%, 0 100%)",
-          transition: isPainted ? "clip-path 2.6s cubic-bezier(0.5, 0, 0.3, 1)" : "clip-path 0.4s",
+          filter: `blur(${blur}px) saturate(${0.2 + progress / 125}) contrast(${0.8 + progress / 500})`,
         }}
-      >
-        <Scene {...scene} />
+      />
+      {!done && (
+        <span
+          aria-hidden="true"
+          className="scan-line absolute inset-x-0 h-10 bg-gradient-to-b from-transparent via-white/60 to-transparent"
+          style={{ top: `${progress}%` }}
+        />
+      )}
+      <span className="absolute bottom-2 left-2 rounded-full bg-white/85 px-3 py-1 text-xs font-black text-[#2c2c2c] shadow">
+        {done
+          ? language === "en"
+            ? "✓ Painted · tap to repaint"
+            : "✓ Fertig · tippen zum Neumalen"
+          : `${language === "en" ? "Painting" : "Malt"}… ${progress}%`}
       </span>
     </button>
   );
@@ -164,22 +179,20 @@ const VOICES = [
 export function NarrationDemo() {
   const [language] = useLanguagePreference();
   const [voice, setVoice] = useState("female");
-  const bars = 30;
-  const color = { female: "#d53e27", male: "#137a78", mine: "#7c5ad6" }[voice];
+  const bars = 28;
+  const hue = { female: "from-pink-400 to-fuchsia-500", male: "from-sky-400 to-violet-500", mine: "from-orange-300 to-pink-500" }[voice];
 
   return (
     <div>
-      <Character name="luna" portrait mood="talk" className="mx-auto w-36" />
       <div
         aria-hidden="true"
-        className="mt-4 flex h-28 items-center justify-between gap-[3px]"
+        className="flex h-24 items-center justify-center gap-[3px] rounded-2xl bg-white/80 px-3  night:bg-black/20"
       >
         {Array.from({ length: bars }, (_, index) => (
           <span
             key={`${voice}-${index}`}
-            className="eq-bar w-2 rounded-full"
+            className={`eq-bar w-1.5 rounded-full bg-gradient-to-t ${hue}`}
             style={{
-              background: color,
               animationDelay: `${(index * 97) % 900}ms`,
               animationDuration: `${700 + ((index * 131) % 600)}ms`,
               height: `${30 + ((index * 53) % 60)}%`,
@@ -195,11 +208,13 @@ export function NarrationDemo() {
             role="radio"
             aria-checked={voice === option.id}
             onClick={() => setVoice(option.id)}
-            className={`min-h-11 rounded-xl border-2 px-3.5 font-semibold transition ${
-              voice === option.id ? "border-[#2a1f45] bg-[#2a1f45] text-white" : "border-[#2a1f45]/30 hover:border-[#2a1f45]"
+            className={`rounded-full px-3 py-1.5 text-xs font-black ring-2 transition ${
+              voice === option.id
+                ? "bg-[#2c2c2c] text-white ring-[#2c2c2c] night:bg-white night:text-[#221d33] night:ring-white"
+                : "ring-black/15 hover:bg-black/5 night:ring-white/25 night:hover:bg-white/10"
             }`}
           >
-            {option.name} ({pick(option.label, language)})
+            {pick(option.label, language)} · {option.name}
           </button>
         ))}
       </div>
@@ -214,7 +229,7 @@ const CHAT = {
   },
   en: {
     ask: "Use Kinderbuch to write a bedtime story about a brave snail.",
-    reply: "Done! “Sami the Brave Snail” is in your library, picture included.",
+    reply: "Done! “Sam the Brave Snail” is in your library, picture included.",
   },
 };
 
@@ -239,24 +254,24 @@ export function McpDemo() {
 
   const tool = (name, startAt) =>
     stage >= startAt && (
-      <div className="ink-in flex items-center gap-2 self-start rounded-xl bg-[#2a1f45] px-3 py-2 font-mono text-sm text-[#c9f7d4]">
-        {stage > startAt ? "✓" : <span className="spin h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent" />}
-        <span className="text-white/70">kinderbuch</span> {name}
+      <div className="ink-in flex items-center gap-2 self-start rounded-xl bg-[#1d1830] px-3 py-1.5 font-mono text-[0.7rem] text-[#c9f7d4]">
+        {stage > startAt ? "✓" : <span className="spin inline-block">◌</span>}
+        <span className="text-white/50">kinderbuch ·</span> {name}
       </div>
     );
 
   return (
-    <div ref={ref} className="flex min-h-72 flex-col gap-2.5 rounded-3xl bg-[#fffdf8] p-4 text-lg leading-snug text-[#2a1f45]">
+    <div ref={ref} className="flex min-h-[13.5rem] flex-col gap-2 rounded-2xl bg-white/80 p-3 text-sm  night:bg-black/20">
       {stage >= 1 && (
-        <div className="ink-in max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#137a78] px-4 py-2.5 text-white">
+        <div className="ink-in max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#2c2c2c] px-3 py-2 text-white night:bg-white night:text-[#221d33]">
           {text.ask}
         </div>
       )}
       {tool("write_story", 2)}
       {tool("illustrate_story", 3)}
       {stage >= 5 && (
-        <div className="ink-in max-w-[85%] self-start rounded-2xl rounded-bl-md bg-[#ece2ff] px-4 py-2.5">
-          {text.reply}
+        <div className="ink-in max-w-[85%] self-start rounded-2xl rounded-bl-md bg-[image:var(--calm)] px-3 py-2 text-[#2c2c2c]">
+          {text.reply} 🐌
         </div>
       )}
     </div>
@@ -267,41 +282,59 @@ export function McpDemo() {
 export function SettingsDemo() {
   const [language, setLanguage] = useLanguagePreference();
   const [isNight, setIsNight] = useNightMode();
-  const isGerman = language === "de";
 
   return (
-    <div>
-      <div className="aspect-[4/3] overflow-hidden rounded-3xl" style={{ ...placeStyle("town"), background: "var(--place-sky)" }}>
-        <Scene hero="sami" place="town" mood={isNight ? "asleep" : "smile"} />
-      </div>
-      <div className="mt-5 flex flex-wrap gap-3">
-        <Button variant="secondary" size="sm" type="button" onClick={() => setIsNight((value) => !value)}>
-          <Icon name={isNight ? "sun" : "moon"} />
-          {isNight ? (isGerman ? "Zurück zum Tag" : "Back to day") : isGerman ? "Nacht machen" : "Make it night"}
-        </Button>
-        <Button variant="secondary" size="sm" type="button" onClick={() => setLanguage(isGerman ? "en" : "de")}>
-          {isGerman ? "In English" : "Auf Deutsch"}
-        </Button>
+    <div className="flex items-center gap-4">
+      <span
+        aria-hidden="true"
+        className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-4xl shadow-lg transition duration-700 ${
+          isNight ? "rotate-[360deg] bg-[#2f2748]" : "bg-[image:var(--peace)]"
+        }`}
+      >
+        {isNight ? "🌙" : "☀️"}
+      </span>
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => setIsNight((value) => !value)}
+          className="rounded-full px-4 py-2 text-sm font-black ring-2 ring-black/15 transition hover:scale-105 hover:bg-black/5 night:ring-white/25 night:hover:bg-white/10"
+        >
+          {isNight
+            ? language === "en" ? "☀️ Back to day" : "☀️ Zurück zum Tag"
+            : language === "en" ? "🌙 Try night mode" : "🌙 Nachtmodus testen"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setLanguage(language === "en" ? "de" : "en")}
+          className="rounded-full px-4 py-2 text-sm font-black ring-2 ring-black/15 transition hover:scale-105 hover:bg-black/5 night:ring-white/25 night:hover:bg-white/10"
+        >
+          {language === "en" ? "🇩🇪 Auf Deutsch" : "🇬🇧 In English"}
+        </button>
       </div>
     </div>
   );
 }
 
-const BOOKS = {
-  de: ["Ein Drache zählt die Sterne im Wald", "Die Schnecke feiert ein Fest im Schnee", "Die Mondkatze kann nicht schlafen"],
-  en: ["A dragon counts the stars in the forest", "The snail throws a party in the snow", "The moon cat can’t sleep"],
-};
+const BOOKS = [
+  { title: { de: "Funke & die Nacht", en: "Spark & the Night" }, bg: "var(--adventure)", turn: "-translate-x-8 -rotate-8 group-hover:-translate-x-16 group-hover:-rotate-12" },
+  { title: { de: "Sami die Schnecke", en: "Sam the Snail" }, bg: "var(--curiosity)", turn: "-translate-y-1 group-hover:-translate-y-3" },
+  { title: { de: "Die Mondkatze", en: "The Moon Cat" }, bg: "var(--peace)", turn: "translate-x-8 rotate-8 group-hover:translate-x-16 group-hover:rotate-12" },
+];
 
-// Three sample books. Their covers are drawn from their titles alone.
+// A fan of saved stories that spreads out on hover.
 export function LibraryDemo() {
   const [language] = useLanguagePreference();
   return (
-    <div inert className="grid grid-cols-3 gap-4 sm:gap-6">
-      {pick(BOOKS, language).map((title, index) => (
-        <StoryCard
-          key={index}
-          story={{ _id: `demo-${index}`, title, content: [], createdAt: `2026-11-${20 - index * 6}` }}
-        />
+    <div className="group relative flex h-36 items-center justify-center" aria-hidden="true">
+      {BOOKS.map((book, index) => (
+        <div
+          key={book.bg}
+          className={`absolute flex h-32 w-24 items-end rounded-r-xl rounded-l-sm p-2 text-left text-xs font-black leading-tight text-[#2c2c2c] shadow-[4px_4px_0_0_rgba(0,0,0,0.85)] ring-2 ring-black transition duration-500 ${book.turn}`}
+          style={{ backgroundImage: book.bg, zIndex: index === 1 ? 2 : 1 }}
+        >
+          <span className="absolute inset-y-0 left-1.5 w-1 rounded bg-black/15" />
+          {pick(book.title, language)}
+        </div>
       ))}
     </div>
   );

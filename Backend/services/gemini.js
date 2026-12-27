@@ -80,9 +80,7 @@ const buildStoryRequest = (prompt, model = storyModel()) => {
 // whose default thinking level is higher (e.g. Nano Banana 2.1 defaults to medium).
 const buildImageRequest = (paragraph, model = imageModel()) => {
   const instruction =
-    "Children's book illustration of this story scene in a cut-paper collage style: " +
-    "flat, bold paper shapes with soft shadow edges, simple rounded characters with small dark oval eyes, " +
-    "a saturated palette of tomato red, marigold, teal, lilac and night blue. " +
+    "Warm, colorful children's book illustration of this story scene. " +
     "Wholesome, imaginative, child-friendly, no text, letters, logos, or watermarks.\n\n" +
     paragraph.trim();
 

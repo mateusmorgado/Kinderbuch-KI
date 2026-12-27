@@ -208,8 +208,8 @@ const renderLoginPage = ({ clientName, loginRequest, error = "", username = "" }
 <meta name="robots" content="noindex">
 <title>Mit Kinderbuch verbinden</title>
 <style>
-  :root { color-scheme: light dark; --bg: #a5e0d6; --card: #fffdf8; --text: #2a1f45; --muted: #5a4f73; --accent: #d53e27; --border: #d9d0e0; --error: #b3261e; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #1e1d55; --card: #2f2c72; --text: #fff7ea; --muted: #cfc8ee; --border: #5a56a8; --error: #ffb4a8; } }
+  :root { color-scheme: light dark; --bg: #fff8ec; --card: #ffffff; --text: #3b2a1a; --muted: #7a6450; --accent: #f28c28; --border: #f1dcc0; --error: #b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1d1712; --card: #2a221b; --text: #f7ead9; --muted: #c4ae96; --border: #4a3b2e; --error: #ff8a80; } }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--text); font-family: ui-rounded, "Nunito", system-ui, sans-serif; }
   main { width: 100%; max-width: 380px; background: var(--card); border: 2px solid var(--border); border-radius: 24px; padding: 28px; }
@@ -224,7 +224,7 @@ const renderLoginPage = ({ clientName, loginRequest, error = "", username = "" }
   .secondary { background: transparent; color: var(--text); border-color: var(--border); }
   .error { color: var(--error); font-weight: 700; margin: 0 0 12px; }
   .small { font-size: 0.9rem; margin: 18px 0 0; }
-  a { color: var(--text); font-weight: 700; }
+  a { color: var(--accent); }
 </style>
 </head>
 <body>

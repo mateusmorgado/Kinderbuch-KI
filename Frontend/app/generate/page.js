@@ -1,41 +1,45 @@
 "use client";
+import Link from "next/link";
+
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import Button from "../components/Button";
+import ExperienceControls, {
+  useLanguagePreference,
+} from "../components/ExperienceControls";
+import FormScreen from "../components/FormScreen";
 import MagicPrompt from "../components/MagicPrompt";
-import SiteHeader from "../components/SiteHeader";
-import { StoryPicture, toParagraphs } from "../components/StoryBook";
-import { useLanguagePreference } from "../components/ExperienceControls";
-import Character from "../world/cast";
-import { placeStyle } from "../world/scenes";
-import Stage from "../world/Stage";
-import { sceneFromText, takeIdea } from "../world/story";
 import { isLoggedIn, saveStory, streamStory } from "../utils/stories";
-
-// What the stage shows until the idea mentions a hero or a place.
-const EMPTY_STAGE = { hero: "funke", place: "forest", quest: null };
 
 const subscribeToNothing = () => () => {};
 
 const TEXT = {
   de: {
-    title: "Worum geht es in deiner Geschichte?",
+    home: "Startseite",
+    title: "Erstellen",
+    subtitle: "Beschreibe deine Idee und Gemini schreibt daraus eine ganze Geschichte.",
     label: "Deine Geschichtenidee",
     placeholder: "Zum Beispiel: Ein kleiner Fuchs findet im Wald eine Tür zu den Sternen ...",
+    shortcut: "zum Erstellen",
     create: "Geschichte erstellen",
-    writing: "Funke schreibt ...",
+    writing: "Deine Geschichte entsteht ...",
+    gathering: "Die Feder sammelt Sternenstaub ...",
     cancel: "Abbrechen",
     emptyPrompt: "Bitte beschreibe deine Geschichte.",
     notSaved: "Die Geschichte konnte nicht gespeichert werden.",
     failed: "Fehler beim Erstellen der Geschichte!",
   },
   en: {
-    title: "What is your story about?",
+    home: "Home",
+    title: "Create",
+    subtitle: "Describe your idea and Gemini will turn it into a complete story.",
     label: "Your story idea",
     placeholder: "For example: A little fox finds a door to the stars in the woods ...",
+    shortcut: "to create",
     create: "Create story",
-    writing: "Funke is writing ...",
+    writing: "Your story is being written ...",
+    gathering: "The quill is gathering stardust ...",
     cancel: "Cancel",
     emptyPrompt: "Please describe your story.",
     notSaved: "The story could not be saved.",
@@ -43,54 +47,70 @@ const TEXT = {
   },
 };
 
+const toParagraphs = (text) =>
+  text
+    .split(/\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
 // Shows the story while Gemini writes it, paragraph by paragraph.
 function StoryWriting({ t, prompt, text, onCancel }) {
   const endRef = useRef(null);
   const paragraphs = toParagraphs(text);
-  const { place } = sceneFromText(prompt);
 
   useEffect(() => {
-    if (paragraphs.length > 0) {
-      endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }
+    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [paragraphs.length]);
 
   return (
-    <div className="place px-4 pb-36" style={placeStyle(place)}>
-      <div className="-mx-4">
-        <SiteHeader />
-      </div>
-      <main className="pt-3">
-        <article aria-busy="true" className="sheet mx-auto max-w-3xl overflow-hidden">
-          <div className="p-2.5 sm:p-3">
-            <StoryPicture idea={prompt} />
-          </div>
-          <div className="min-h-64 px-5 pt-4 pb-10 sm:px-12 sm:pt-7">
-            <h1 className="font-display text-[clamp(1.5rem,1.2rem+1.6vw,2.25rem)] font-black leading-[1.12] text-balance">
+    <div className="h-full overflow-y-auto px-4 pb-12 sm:px-8">
+      <div className="mx-auto max-w-3xl pt-[max(1.25rem,env(safe-area-inset-top))]">
+        <div className="mb-6 flex justify-end">
+          <ExperienceControls />
+        </div>
+        <article
+          aria-busy="true"
+          className="overflow-hidden rounded-[2rem] border-2 border-black/10 bg-[#fffaf1]/95 text-[#3d332d] shadow-[0_18px_50px_rgba(61,43,30,0.16)] backdrop-blur-sm night:border-white/10 night:bg-[#221d33]/95 night:text-[#efe6ff]"
+        >
+          <div className="magic-frame h-2" />
+          <div className="px-6 py-8 sm:px-12 sm:py-10">
+            <p className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-[#8a6b55] night:text-[#c9b8e8]">
+              <span aria-hidden="true" className="twinkle">✦</span>
+              {t.writing}
+            </p>
+            <p className="mb-8 border-l-4 border-[#f7c898] pl-4 italic text-[#6d5b4d] night:text-[#c9b8e8]">
               {prompt}
-            </h1>
-            <div aria-live="polite" className="story-text mt-7 break-words">
+            </p>
+
+            <div
+              aria-live="polite"
+              className="min-h-40 break-words text-lg leading-[1.85] sm:text-xl sm:leading-[1.9]"
+            >
+              {paragraphs.length === 0 && (
+                <p className="opacity-60">
+                  {t.gathering}{" "}
+                  <span aria-hidden="true" className="quill-cursor">✒️</span>
+                </p>
+              )}
               {paragraphs.map((paragraph, index) => (
-                <p key={index} className="ink-in">
+                <p key={index} className="ink-in mb-7 last:mb-0">
                   {paragraph}
-                  {index === paragraphs.length - 1 && <span aria-hidden="true" className="quill-cursor" />}
+                  {index === paragraphs.length - 1 && (
+                    <span aria-hidden="true" className="quill-cursor ml-1">
+                      ✒️
+                    </span>
+                  )}
                 </p>
               ))}
-              {paragraphs.length === 0 && <span aria-hidden="true" className="quill-cursor" />}
+              <div ref={endRef} />
             </div>
-            <div ref={endRef} className="scroll-mb-32" />
           </div>
+          <footer className="flex justify-center border-t border-black/10 px-6 py-4 night:border-white/10">
+            <Button type="button" variant="tertiary" className="text-base" onClick={onCancel}>
+              {t.cancel}
+            </Button>
+          </footer>
         </article>
-      </main>
-
-      <div className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-md items-center gap-3 rounded-3xl bg-[#ffc24a] py-2 pr-4 pl-3 text-[#2a1f45] shadow-[0_5px_0_0_#c07f1c]">
-          <Character name="funke" prop className="-mt-10 w-24 shrink-0" />
-          <p role="status" className="flex-1 font-display text-xl font-black">{t.writing}</p>
-          <Button type="button" variant="quiet" size="sm" className="px-1!" onClick={onCancel}>
-            {t.cancel}
-          </Button>
-        </div>
       </div>
     </div>
   );
@@ -111,13 +131,6 @@ export default function GeneratePage() {
     () => false,
   );
 
-  // The logo leads back to the dashboard, or to the landing page for guests.
-  const home = useSyncExternalStore(
-    subscribeToNothing,
-    () => (isLoggedIn() ? "/dashboard" : "/"),
-    () => "/",
-  );
-
   // Stop writing when the user leaves the page.
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -135,7 +148,9 @@ export default function GeneratePage() {
     abortRef.current?.abort();
   };
 
-  const writeStory = async (idea) => {
+  const handleGenerate = async (event) => {
+    event.preventDefault();
+    const idea = prompt.trim();
     if (!idea) {
       toast.error(t.emptyPrompt);
       return;
@@ -179,57 +194,55 @@ export default function GeneratePage() {
     }
   };
 
-  const handleGenerate = (event) => {
-    event.preventDefault();
-    writeStory(prompt.trim());
-  };
-
-  // An idea picked on the landing page is written right away. The timer keeps
-  // React's double mount in development from starting it twice.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const idea = takeIdea();
-      if (!idea) return;
-      setPrompt(idea);
-      writeStory(idea);
-    });
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   if (isGenerating) {
     return (
       <StoryWriting t={t} prompt={prompt.trim()} text={storyText} onCancel={handleCancel} />
     );
   }
 
-  // The stage plays along while the idea is being typed.
-  const scene = sceneFromText(prompt, EMPTY_STAGE);
-
   return (
-    <Stage {...scene} prop={scene.hero === "funke" && !scene.quest} className="sm:min-h-[max(100dvh,46rem)]" sceneClassName="h-[56%] sm:h-full">
-      <SiteHeader home={home} />
-      <main className="mx-auto max-w-3xl px-4 pt-2 pb-[20rem] sm:pt-[2vh]">
-        <h1 className="mb-4 text-center font-display text-[clamp(1.75rem,1.2rem+2.4vw,2.75rem)] font-black leading-[1.08] text-balance">
-          {t.title}
-        </h1>
-        <form onSubmit={handleGenerate}>
-          <MagicPrompt
-            id="story-prompt"
-            label={t.label}
-            value={prompt}
-            onChange={(event) => setPrompt(event.target.value)}
-            onKeyDown={handlePromptKeyDown}
-            language={language}
-            placeholder={t.placeholder}
-            action={
-              <Button type="submit" disabled={!prompt.trim()} title={`${isMac ? "⌘" : "Ctrl"} + Enter`}>
-                {t.create}
-              </Button>
-            }
-          />
-        </form>
-      </main>
-    </Stage>
+    <FormScreen
+      onSubmit={handleGenerate}
+      header={
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-base font-bold shadow-md ring-2 ring-black/10 transition hover:scale-105 hover:bg-white focus:outline-none focus:ring-4 focus:ring-pink-300 night:bg-white/10 night:ring-white/20 night:hover:bg-white/20"
+          >
+            <span aria-hidden="true">←</span> {t.home}
+          </Link>
+          <ExperienceControls />
+        </div>
+      }
+      title={t.title}
+      subtitle={t.subtitle}
+      actions={
+        <Button
+          type="submit"
+          className="w-full max-w-xs py-4 font-black"
+          disabled={!prompt.trim()}
+        >
+          {t.create} ✨
+        </Button>
+      }
+    >
+      <label htmlFor="story-prompt" className="sr-only">
+        {t.label}
+      </label>
+      <MagicPrompt
+        id="story-prompt"
+        value={prompt}
+        onChange={(event) => setPrompt(event.target.value)}
+        onKeyDown={handlePromptKeyDown}
+        language={language}
+        placeholder={t.placeholder}
+        hintId="story-prompt-shortcut"
+        hint={
+          <>
+            <kbd>{isMac ? "⌘" : "Ctrl"}</kbd> + <kbd>Enter</kbd> {t.shortcut}
+          </>
+        }
+      />
+    </FormScreen>
   );
 }

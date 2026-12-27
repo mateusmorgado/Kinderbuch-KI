@@ -1,465 +1,230 @@
 @import "tailwindcss";
 
-/* Use as night:<utility> for the few styles light-dark() can't express. */
+/* Use as night:<utility> for night-mode styling. */
 @custom-variant night (&:where([data-theme="night"], [data-theme="night"] *));
 
-/* The palette is the characters' own paper: every colour here also appears in
-   app/world. light-dark(day, night) follows `color-scheme`, set below. */
-@theme inline {
-  --font-display: var(--font-roca2), Georgia, serif;
-  --font-sans: var(--font-jost), Futura, "Trebuchet MS", sans-serif;
-
-  --color-ink: light-dark(#2a1f45, #fff7ea);
-  --color-paper: light-dark(#fffdf8, #2f2c72);
-  --color-paper-edge: light-dark(#e3d8d0, #1f1d55);
-  --color-wash: light-dark(#f4ecff, #3b3885);
-  --color-tomato: #d53e27;
-  --color-tomato-edge: #9f2917;
-  --color-coral: #ff8c6f;
-  --color-marigold: #ffb52e;
-  --color-butter: #ffe08a;
-  --color-teal: #137a78;
-  --color-lilac: #b99cf4;
-  --color-pink: #ffb3bd;
-  --color-danger: light-dark(#b3261e, #ffb4a8);
-}
-
 :root {
-  color-scheme: light;
-  /* Pages replace these with the colours of their place (see placeStyle). */
-  --place-sky: light-dark(#a5e0d6, #1e1d55);
-  --place-ink: light-dark(#2a1f45, #fff7ea);
-  --place-ground: light-dark(#f2a93a, #2c4488);
-  --focus: light-dark(#5a4bc6, #ffe08a);
+  --adventure: linear-gradient(to bottom left, #ed443a 10.13%, #fca43c 64.09%);
+  --curiosity: linear-gradient(to bottom right, #a4eaef 17.06%, #9c8cfa 85.11%);
+  --calm: linear-gradient(to top, #dcc8e9 13.82%, #f8ceee 82.83%);
+
+  --peace: linear-gradient(190deg, #f7c898 15.21%, #def0f5 83.3%);
 }
 
-html[data-theme="night"] {
-  color-scheme: dark;
+html[data-theme="night"] body {
+  color: #f8f1ff;
 }
 
-body {
-  background: var(--place-sky);
-  color: var(--color-ink);
-  font-family: var(--font-jost), Futura, "Trebuchet MS", sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.5;
+html[data-theme="night"] .site-background {
+  /* Invert the artwork into a deep night sky, then rotate hues back so the
+     purple / pink / orange glow keeps its original colours. */
+  filter: invert(1) hue-rotate(180deg) saturate(1.1) brightness(0.85);
+}
+.slide-in-lr {
+  animation: slideIn-lr 1.5s ease-out forwards;
 }
 
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+.slide-in-rl {
+  animation: slideIn-rl 1.5s ease-out forwards;
+  animation-delay: 0.5s;
+  opacity: 0;
 }
 
-button:not(:disabled),
-label[for],
-summary {
-  cursor: pointer;
+.slide-in-bt {
+  animation: slideIn-bt 1.5s ease-out forwards;
+  animation-delay: 0.5s;
+  opacity: 0;
 }
 
-/* A page that stands in one of the places. */
-.place {
-  position: relative;
-  min-height: 100dvh;
-  overflow-x: clip;
-  background: var(--place-sky);
-  color: var(--place-ink);
-  transition: background-color 0.7s ease;
-}
-
-/* ---------- Paper pieces ---------- */
-
-.sheet {
-  border-radius: 1.75rem;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  box-shadow: 0 6px 0 0 var(--color-paper-edge);
-}
-
-/* A word tile on the landing page, like a fridge magnet. */
-.tile {
-  display: inline-block;
-  padding: 0.1em 0.38em 0.16em;
-  border-radius: 0.28em;
-  line-height: 1.15;
-  box-shadow: 0 0.09em 0 0 var(--tile-edge);
-  background: var(--tile);
-  color: var(--tile-ink);
-  transform: rotate(var(--tilt, 0deg));
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.tile:hover {
-  transform: rotate(0deg) translateY(-3px);
-  box-shadow: 0 0.16em 0 0 var(--tile-edge);
-}
-
-.tile:active {
-  transform: translateY(3px);
-  box-shadow: 0 0.03em 0 0 var(--tile-edge);
-}
-
-.tile > span {
-  display: inline-block;
-  animation: tile-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-@keyframes tile-in {
+@keyframes slideIn-lr {
   from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideIn-rl {
+  from {
+    transform: translateX(100%);
     opacity: 0;
-    transform: translateY(0.5em) scale(0.92);
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
   }
 }
 
-/* ---------- Characters ---------- */
-
-.cast-svg,
-.scene {
-  overflow: visible;
+/* The landing-page dragon hovers gently, like it is flying. */
+.dragon-float {
+  animation: dragon-float 4s ease-in-out 2s infinite;
 }
 
-.cast [class^="cast-"],
-.scene-float,
-.scene-hop,
-.scene-glow,
-.scene-star,
-.scene-hero,
-.scene-prop,
-.scene-bob,
-.scene-confetti path {
-  transform-box: fill-box;
-}
-
-.cast-portrait {
-  overflow: hidden;
-}
-
-.cast-hands {
-  display: none;
-}
-
-.cast-hands.is-up {
-  display: block;
-  animation: hands-up 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-
-@keyframes hands-up {
-  from {
-    transform: translateY(70px);
-  }
-}
-
-/* --look-x / --look-y (-1 to 1) follow the pointer, see useLook. The nose
-   moves further than the eyes, so the flat head seems to turn. */
-.cast-face {
-  transform: translate(calc(var(--look-x, 0) * 5px), calc(var(--look-y, 0) * 4px));
-  transition: transform 0.2s ease-out;
-}
-
-.cast-nose {
-  transform: translate(calc(var(--look-x, 0) * 4px), calc(var(--look-y, 0) * 2px));
-  transition: transform 0.2s ease-out;
-}
-
-.cast-head {
-  transform-origin: 50% 100%;
-  animation: head 5s ease-in-out infinite;
-}
-
-.cast-blink {
-  transform-origin: 50% 50%;
-  animation: blink 4.6s infinite;
-}
-
-.cast-tail {
-  transform-origin: 0% 100%;
-  animation: sway 3.4s ease-in-out infinite;
-}
-
-.cast-wing {
-  transform-origin: 100% 80%;
-  animation: flap 2.6s ease-in-out infinite;
-}
-
-.cast-flame {
-  transform-origin: 50% 100%;
-  animation: flicker 0.9s ease-in-out infinite;
-}
-
-.cast-talk {
-  transform-origin: 50% 0%;
-  animation: talk 0.42s ease-in-out infinite;
-}
-
-.cast-write {
-  transform-origin: 0% 100%;
-  animation: write 1.1s ease-in-out infinite;
-}
-
-.cast-books {
-  transform-origin: 50% 100%;
-  animation: head 3.6s ease-in-out infinite reverse;
-}
-
-@keyframes head {
-  50% {
-    transform: rotate(2deg) translateY(2px);
-  }
-}
-
-@keyframes blink {
-  0%,
-  94%,
-  100% {
-    transform: scaleY(1);
-  }
-  97% {
-    transform: scaleY(0.08);
-  }
-}
-
-@keyframes sway {
-  50% {
-    transform: rotate(5deg);
-  }
-}
-
-@keyframes flap {
-  50% {
-    transform: rotate(9deg) scaleY(0.94);
-  }
-}
-
-@keyframes flicker {
-  50% {
-    transform: scale(0.92, 1.1);
-  }
-}
-
-@keyframes talk {
-  50% {
-    transform: scaleY(0.25);
-  }
-}
-
-@keyframes write {
-  50% {
-    transform: rotate(9deg) translate(-7px, 4px);
-  }
-}
-
-/* ---------- Scenes: they open like a pop-up book ---------- */
-
-.scene {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.scene-layer {
-  transform-box: view-box;
-  transform-origin: 50% 100%;
-  animation: pop-up 0.75s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
-  animation-delay: calc(var(--order) * 70ms);
-}
-
-.scene-disc {
-  animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
-
-.scene-hero {
-  transform-origin: 50% 100%;
-  animation: land 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-}
-
-.scene-prop {
-  transform-origin: 50% 50%;
-  animation: appear 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s backwards;
-}
-
-.scene-float {
-  animation: float 5s ease-in-out infinite;
-}
-
-.scene-bob {
-  transform-origin: 50% 100%;
-  animation: bob 4.4s ease-in-out infinite;
-}
-
-.scene-hop {
-  animation: hop 1.8s ease-in-out infinite;
-}
-
-.scene-star {
-  transform-origin: 50% 50%;
-  animation: twinkle 3.4s ease-in-out infinite;
-}
-
-.scene-glow {
-  transform-origin: 50% 50%;
-  animation: glow 2.6s ease-in-out infinite;
-}
-
-.scene-window {
-  animation: glow 5s ease-in-out infinite;
-}
-
-.scene-wave {
-  animation: wave 9s linear infinite;
-}
-
-.scene-wave.is-reverse {
-  animation-direction: reverse;
-}
-
-.scene-snow circle {
-  animation: snow 10s linear infinite;
-}
-
-.scene-confetti path {
-  transform-origin: 50% 50%;
-  animation: confetti 3.2s ease-in-out infinite;
-}
-
-@keyframes pop-up {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(320px);
-  }
-}
-
-@keyframes land {
-  from {
-    opacity: 0;
-    transform: translateY(-46px) scale(0.94, 1.06);
-  }
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes float {
-  50% {
-    transform: translateY(-13px);
-  }
-}
-
-@keyframes bob {
+@keyframes dragon-float {
   0%,
   100% {
-    transform: rotate(-1.6deg);
+    transform: translateY(0) rotate(0deg);
   }
   50% {
-    transform: rotate(1.6deg) translateY(7px);
+    transform: translateY(-10px) rotate(-2deg);
   }
 }
 
-@keyframes hop {
-  50% {
-    transform: translateY(-34px);
+@keyframes slideIn-bt {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
   }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sparkle {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hover-gradient:hover {
+  animation: gradientFlow 3s ease infinite;
+  background-size: 200% 200%;
+}
+
+.hover-sparkle:hover {
+  animation: sparkle 4s linear infinite;
+  background-size: 200% auto;
+}
+
+.debug {
+  outline: 2px solid red;
+  box-shadow:
+    0 0 0 5px red,
+    0 0 0 4px red;
+}
+
+/* Story prompt: a slowly flowing rainbow frame in the app's gradient colours. */
+.magic-frame {
+  background: linear-gradient(
+    110deg,
+    #f7c898,
+    #f8ceee,
+    #9c8cfa,
+    #a4eaef,
+    #fca43c,
+    #f7c898
+  );
+  background-size: 300% 300%;
+  animation: gradientFlow 9s ease infinite;
+}
+
+.magic-frame:focus-within {
+  box-shadow:
+    0 0 0 4px rgba(249, 168, 212, 0.35),
+    0 0 32px rgba(156, 140, 250, 0.45),
+    0 4px 0 0 rgba(0, 0, 0, 1);
 }
 
 @keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7) rotate(0deg);
+  }
   50% {
-    opacity: 0.35;
-    transform: scale(0.7);
+    opacity: 1;
+    transform: scale(1.15) rotate(20deg);
   }
 }
 
-@keyframes glow {
+.twinkle {
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+/* Blinking quill cursor while a story is being written. */
+@keyframes quill {
+  0%,
+  100% {
+    opacity: 1;
+  }
   50% {
-    opacity: 0.65;
+    opacity: 0.2;
   }
 }
-
-@keyframes wave {
-  to {
-    transform: translateX(var(--wave));
-  }
-}
-
-@keyframes snow {
-  to {
-    transform: translate(-46px, 960px);
-  }
-}
-
-@keyframes confetti {
-  50% {
-    transform: translateY(20px) rotate(180deg);
-  }
-}
-
-.scene-still,
-.scene-still * {
-  animation: none !important;
-}
-
-/* Without motion the flakes would hang above the picture. */
-.scene-still .scene-snow {
-  display: none;
-}
-
-/* ---------- Writing and reading ---------- */
 
 .quill-cursor {
-  display: inline-block;
-  width: 0.5em;
-  height: 1em;
-  margin-left: 0.15em;
-  border-radius: 2px;
-  background: var(--color-coral);
-  vertical-align: -0.12em;
-  animation: glow 0.9s ease-in-out infinite;
+  animation: quill 1s ease-in-out infinite;
 }
 
 /* New words fade in as the story streams. */
-.ink-in {
-  animation: ink-in 0.5s ease-out;
-}
-
-@keyframes ink-in {
+@keyframes inkIn {
   from {
     opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
   }
 }
 
-/* The story text itself. */
-.story-text {
-  font-family: var(--font-roca2), Georgia, serif;
-  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.375rem);
-  line-height: 1.75;
+.ink-in {
+  animation: inkIn 0.5s ease-out;
 }
 
-.story-text p + p {
-  margin-top: 1.4em;
+/* Features page: sections fade up as they scroll into view. */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
 }
 
-.eq-bar {
-  transform-origin: center;
-  animation: eq 0.9s ease-in-out infinite;
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
+/* Headline text in the app's warm gradient. */
+.gradient-text {
+  background: linear-gradient(100deg, #ed443a, #fca43c 45%, #c084fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Narration equaliser bars. */
 @keyframes eq {
   0%,
   100% {
     transform: scaleY(0.25);
   }
+  50% {
+    transform: scaleY(1);
+  }
 }
 
-.spin {
-  animation: spin 0.9s linear infinite;
+.eq-bar {
+  animation: eq 0.9s ease-in-out infinite;
+  transform-origin: center;
 }
 
 @keyframes spin {
@@ -468,59 +233,75 @@ summary {
   }
 }
 
-/* A book in the library: cover, spine and the edge of its pages. */
-.book {
-  container-type: inline-size;
-  position: relative;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border-radius: 0.4rem 1rem 1rem 0.4rem;
-  background: var(--place-sky);
-  color: var(--place-ink);
+.spin {
+  animation: spin 0.9s linear infinite;
 }
 
-.book h2,
-.book h3 {
-  hyphenate-limit-chars: 10 4 4;
+/* Architecture connectors with data flowing along them. */
+.flow-line {
+  display: block;
+  border-radius: 9999px;
+  background: repeating-linear-gradient(
+    90deg,
+    #f472b6 0 10px,
+    transparent 10px 18px
+  );
+  background-size: 36px 100%;
+  animation: flowH 0.8s linear infinite;
 }
 
-.book::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 7%;
-  border-right: 2px solid rgb(42 31 69 / 0.18);
-  background: rgb(42 31 69 / 0.12);
-  pointer-events: none;
+.flow-line-h {
+  width: 3.5rem;
+  height: 4px;
 }
 
-.book-frame {
-  border-radius: 0.4rem 1.1rem 1.1rem 0.4rem;
-  box-shadow:
-    5px 5px 0 0 #fffdf8,
-    8px 8px 0 0 rgb(42 31 69 / 0.32);
-  transition:
-    transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1),
-    box-shadow 0.25s ease;
+.flow-line-v {
+  width: 4px;
+  height: 2rem;
+  background: repeating-linear-gradient(
+    180deg,
+    #f472b6 0 10px,
+    transparent 10px 18px
+  );
+  background-size: 100% 36px;
+  animation-name: flowV;
 }
 
-a:hover > .book-frame,
-a:focus-visible > .book-frame {
-  transform: translate(-3px, -5px) rotate(-1.2deg);
-  box-shadow:
-    7px 7px 0 0 #fffdf8,
-    14px 16px 0 0 rgb(42 31 69 / 0.24);
+@keyframes flowH {
+  to {
+    background-position: 36px 0;
+  }
+}
+
+@keyframes flowV {
+  to {
+    background-position: 0 36px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+  .magic-frame,
+  .twinkle,
+  .quill-cursor,
+  .ink-in,
+  .slide-in-lr,
+  .slide-in-rl,
+  .slide-in-bt,
+  .dragon-float,
+  .eq-bar,
+  .spin,
+  .flow-line {
+    animation: none;
   }
 
-  .scene-snow {
-    display: none;
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .slide-in-rl,
+  .slide-in-bt {
+    opacity: 1;
   }
 }

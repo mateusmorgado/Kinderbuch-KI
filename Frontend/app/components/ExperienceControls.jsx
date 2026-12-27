@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import Icon from "./Icons";
 
 const ExperiencePreferencesContext = createContext(null);
 
@@ -65,39 +64,35 @@ export function useNightMode() {
   return [isNight, setIsNight];
 }
 
-const controlClasses =
-  "flex h-11 min-w-11 items-center justify-center rounded-2xl bg-paper px-2.5 text-base font-semibold text-ink " +
-  "shadow-[0_3px_0_0_var(--color-paper-edge)] transition active:translate-y-[2px] active:shadow-none";
-
 export default function ExperienceControls() {
   const [language, setLanguage] = useLanguagePreference();
   const [isNight, setIsNight] = useNightMode();
-  const isGerman = language === "de";
-
-  const nightLabel = isGerman
-    ? isNight ? "Tag einschalten" : "Nacht einschalten"
-    : isNight ? "Switch to day" : "Switch to night";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2" aria-label="Experience settings">
       <button
         type="button"
-        onClick={() => setLanguage(isGerman ? "en" : "de")}
-        className={controlClasses}
-        lang={isGerman ? "en" : "de"}
-        aria-label={isGerman ? "EN, switch to English" : "DE, zu Deutsch wechseln"}
-        title={isGerman ? "English" : "Deutsch"}
+        onClick={() =>
+          setLanguage((currentLanguage) =>
+            currentLanguage === "de" ? "en" : "de",
+          )
+        }
+        className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full border-2 border-black/20 bg-white/80 text-xs sm:text-sm font-black shadow-md transition hover:scale-105 hover:bg-pink-100 focus:outline-none focus:ring-4 focus:ring-pink-300 night:border-white/50 night:bg-[#1a1528] night:text-white night:shadow-black/40 night:hover:bg-[#2f2748]"
+        aria-label={
+          language === "de" ? "Switch to English" : "Zu Deutsch wechseln"
+        }
+        title={language === "de" ? "English" : "Deutsch"}
       >
-        {isGerman ? "EN" : "DE"}
+        {language === "de" ? "E" : "D"}
       </button>
       <button
         type="button"
-        onClick={() => setIsNight((current) => !current)}
-        className={controlClasses}
-        aria-label={nightLabel}
-        title={nightLabel}
+        onClick={() => setIsNight((currentIsNight) => !currentIsNight)}
+        className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full border-2 border-black/20 bg-white/80 text-lg sm:text-xl shadow-md transition hover:scale-105 hover:bg-indigo-100 focus:outline-none focus:ring-4 focus:ring-indigo-300 night:border-white/50 night:bg-[#1a1528] night:text-white night:shadow-black/40 night:hover:bg-[#2f2748]"
+        aria-label={isNight ? "Switch to day mode" : "Nachtmodus einschalten"}
+        title={isNight ? "Day mode" : "Night mode"}
       >
-        <Icon name={isNight ? "sun" : "moon"} />
+        {isNight ? "☀" : "☾"}
       </button>
     </div>
   );

@@ -1,17 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Button from "./components/Button";
-import Icon from "./components/Icons";
-import SiteHeader from "./components/SiteHeader";
-import { useLanguagePreference } from "./components/ExperienceControls";
+import ExperienceControls, {
+  useLanguagePreference,
+} from "./components/ExperienceControls";
+import Image from "next/image";
 import { getToken } from "./utils/auth";
-import Character from "./world/cast";
-import Stage from "./world/Stage";
-import { nextIdea, passIdea, sentence, sentenceParts, shuffleIdea } from "./world/story";
-
-const REPO_URL = "https://github.com/mateusmorgado/Kinderbuch-KI";
+import FeaturesOverview from "./components/FeaturesOverview";
 
 const contributors = [
   { name: "Mateus Morgado", href: "https://github.com/mateusmorgado" },
@@ -25,72 +21,10 @@ const contributors = [
   { name: "Rene", href: "https://github.com/renapEvil" },
 ];
 
-const TEXT = {
-  de: {
-    lead: "Aus einem Satz wird eine Geschichte mit Bild und Stimme. Tipp auf ein Wort.",
-    change: { hero: "Held ändern", quest: "Handlung ändern", place: "Ort ändern" },
-    write: "Diese Geschichte schreiben",
-    shuffle: "Würfeln",
-    own: "Eigene Idee",
-    login: "Anmelden",
-    register: "Konto erstellen",
-    features: "So funktioniert es",
-    crewTitle: "Vier Freunde machen dein Buch",
-    crew: {
-      funke: ["Funke schreibt", "Du siehst jedes Wort in dem Moment, in dem es entsteht."],
-      fips: ["Fips malt", "Zu jeder Geschichte gibt es auf Wunsch ein eigenes Bild."],
-      luna: ["Luna liest vor", "Mit ihrer Stimme oder mit deiner, nach einer kurzen Aufnahme."],
-      sami: ["Sami passt auf", "Mit einem Konto bleibt jedes Buch in deiner Bibliothek."],
-    },
-    techTitle: "Neugierig, was dahintersteckt?",
-    tech: "Next.js und React vorne, eine Express-API auf Google Cloud Run, Gemini für Text und Bild, ElevenLabs für die Stimmen und ein eigener MCP-Server, damit Claude und ChatGPT mitschreiben können. Alle Figuren und Orte sind Code, keine Bilddateien.",
-    techLink: "Technik ansehen",
-    source: "Code auf GitHub",
-    contributors: "Mitwirkende",
-  },
-  en: {
-    lead: "One sentence becomes a story with a picture and a voice. Tap a word.",
-    change: { hero: "Change the hero", quest: "Change what happens", place: "Change the place" },
-    write: "Write this story",
-    shuffle: "Shuffle",
-    own: "My own idea",
-    login: "Log in",
-    register: "Create an account",
-    features: "How it works",
-    crewTitle: "Four friends make your book",
-    crew: {
-      funke: ["Funke writes", "You see every word the moment it is written."],
-      fips: ["Fips paints", "Any story can get a picture of its own."],
-      luna: ["Luna reads aloud", "In her voice, or in yours after a short recording."],
-      sami: ["Sami keeps watch", "With an account, every book stays in your library."],
-    },
-    techTitle: "Curious how it’s built?",
-    tech: "Next.js and React in front, an Express API on Google Cloud Run, Gemini for text and pictures, ElevenLabs for the voices, and a custom MCP server so Claude and ChatGPT can write along. Every character and place is code, not an image file.",
-    techLink: "See the engineering",
-    source: "Source on GitHub",
-    contributors: "Contributors",
-  },
-};
-
-const TILES = {
-  hero: { "--tile": "#d53e27", "--tile-edge": "#8f2414", "--tile-ink": "#fff" },
-  quest: { "--tile": "#ffd45e", "--tile-edge": "#d9962a", "--tile-ink": "#2a1f45" },
-  place: { "--tile": "#137a78", "--tile-edge": "#0a4b52", "--tile-ink": "#fff" },
-};
-const TILTS = ["-1.4deg", "1.2deg", "-0.6deg", "1deg"];
-
-const CREW = [
-  { name: "funke", background: "#ffc24a" },
-  { name: "fips", background: "#8fdccb" },
-  { name: "luna", background: "#ffb3bd" },
-  { name: "sami", background: "#c9b3ff" },
-];
-
 export default function Home() {
   const router = useRouter();
   const [language] = useLanguagePreference();
-  const t = TEXT[language] || TEXT.de;
-  const [idea, setIdea] = useState({ hero: "funke", place: "forest", quest: "star" });
+  const isGerman = language === "de";
 
   useEffect(() => {
     // Logged-in users go straight to their dashboard
@@ -99,128 +33,96 @@ export default function Home() {
     }
   }, [router]);
 
-  const writeStory = () => {
-    passIdea(sentence(idea, language));
-    router.push("/generate");
-  };
-
   return (
-    <main>
-      <Stage {...idea} className="flex flex-col sm:min-h-[max(100dvh,46rem)]">
-        <SiteHeader>
-          <Link href="/features" className="hidden font-semibold underline-offset-4 hover:underline md:inline">
-            {t.features}
-          </Link>
-          <Link href="/login" className="px-1 font-semibold underline-offset-4 hover:underline">
-            {t.login}
-          </Link>
-        </SiteHeader>
+    <>
+      <div className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-20">
+        <ExperienceControls />
+      </div>
+      <div className="fixed -right-4 -bottom-3 sm:-right-9 sm:-bottom-5 md:-bottom-1 md:right-15 block slide-in-bt">
+        <Image
+          src="/misc/girl-mag.png"
+          alt=""
+          width={120}
+          height={400}
+          className="w-[72px] sm:w-[120px] md:w-[160px] xl:w-[180px]"
+        />
+      </div>
 
-        <div className="mx-auto max-w-6xl px-4 pt-3 pb-[21rem] text-center sm:pt-[2vh]">
-          <p className="mx-auto mb-5 max-w-md text-balance text-lg leading-snug sm:max-w-none sm:text-xl">{t.lead}</p>
+      <div className="fixed left-0 top-[40%] sm:top-1/3 md:top-1/2 -translate-y-1/2 block slide-in-lr">
+        <Image
+          src="/kids/boy-peek.png"
+          alt=""
+          width={100}
+          height={400}
+          className="w-[60px] sm:w-[100px] md:w-[140px] xl:w-[160px]"
+        />
+      </div>
+      <div className="fixed right-0 top-[22%] sm:top-[25%] md:right-4 md:top-1/4 -translate-y-1/2 block slide-in-rl">
+        <Image
+          src="/misc/dragon.webp"
+          alt=""
+          width={118}
+          height={103}
+          className="dragon-float w-[76px] sm:w-[118px] md:w-[260px] xl:w-[300px]"
+        />
+      </div>
+      <div className="h-full overflow-y-auto">
+        <div className="flex flex-col min-h-full justify-between pt-14 sm:pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(2rem,env(safe-area-inset-bottom))] px-2 items-center text-center">
+          <div className="w-full sm:px-0">
+            <Image
+              src="/kinderbuch.svg"
+              alt="Kinderbuch"
+              width={420}
+              height={200}
+              priority
+              className="w-[210px] sm:w-[390px] h-auto mx-auto mt-2 mb-6 sm:m-8 sm:mx-auto sm:mb-16 night:invert night:hue-rotate-180"
+            />
+          </div>
+          <div className="mx-64"></div>
 
-          <h1
-            className="flex flex-wrap justify-center gap-x-2 gap-y-2.5 font-display text-[clamp(1.7rem,min(1rem+3.1vw,6.2vh),3.4rem)] font-black sm:gap-x-3 sm:gap-y-4"
-            aria-label={sentence(idea, language)}
-          >
-            {sentenceParts(idea, language).map((part, index) => (
-              <button
-                key={index}
-                type="button"
-                className="tile"
-                style={{ ...TILES[part.slot], "--tilt": TILTS[index] }}
-                onClick={() => setIdea((current) => nextIdea(current, part.slot))}
-                aria-label={`${t.change[part.slot]}: ${part.text}`}
-              >
-                <span key={part.text}>{part.text}</span>
-              </button>
-            ))}
-          </h1>
-          <p className="sr-only" role="status">{sentence(idea, language)}</p>
+          <div className="relative z-10 text-xl sm:text-3xl font-black max-w-[12rem] sm:max-w-none mx-auto leading-tight">
+            {isGerman
+              ? "Wo Träume zu Geschichten werden"
+              : "Where dreams become stories"}
+          </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8">
-            <Button onClick={writeStory}>{t.write}</Button>
-            <Button
-              variant="secondary"
-              onClick={() => setIdea((current) => shuffleIdea(current))}
-              aria-label={t.shuffle}
-              title={t.shuffle}
-              className="px-3.5!"
-            >
-              <Icon name="shuffle" className="h-6 w-6" />
+          <div className="relative z-10 my-6 sm:my-0 w-48 sm:w-52 font-black grid grid-cols-1 gap-3 sm:gap-4 justify-items-center">
+            <Button variant="primary" className="w-48 sm:w-52 whitespace-nowrap" href="/register">
+              {isGerman ? "Registrieren" : "Sign up"}
             </Button>
-            <Button variant="secondary" href="/generate">{t.own}</Button>
+            <Button variant="secondary" className="w-48 sm:w-52 whitespace-nowrap" href="/login">
+              {isGerman ? "Login" : "Log in"}
+            </Button>
+            <Button variant="glow" className="w-48 sm:w-52 whitespace-nowrap" href="/generate">
+              {isGerman ? "Experiment starten" : "Start experiment"}
+            </Button>
           </div>
-        </div>
-      </Stage>
 
-      <section aria-labelledby="crew-heading" className="bg-paper text-ink">
-        <h2 id="crew-heading" className="mx-auto max-w-4xl px-4 py-12 text-center font-display text-[clamp(2rem,1.4rem+2.6vw,3.5rem)] font-black leading-[1.05] text-balance sm:py-16">
-          {t.crewTitle}
-        </h2>
-        <ul className="grid grid-cols-2 lg:grid-cols-4">
-          {CREW.map(({ name, background }) => (
-            <li
-              key={name}
-              className="group flex flex-col items-center justify-between gap-6 overflow-hidden px-3 pt-8 text-center text-[#2a1f45] sm:px-6 sm:pt-9"
-              style={{ background }}
-            >
-              <div>
-                <h3 className="font-display text-2xl font-black leading-tight sm:text-3xl">{t.crew[name][0]}</h3>
-                <p className="mx-auto mt-2 max-w-60 text-base leading-snug sm:text-lg">{t.crew[name][1]}</p>
-              </div>
-              <Character
-                name={name}
-                prop
-                mood={name === "luna" ? "talk" : name === "fips" ? "happy" : "smile"}
-                className="-mb-3 w-40 transition-transform duration-300 group-hover:-translate-y-3 sm:w-56 lg:w-64"
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="tech-heading" className="bg-[#2a1f45] text-[#fff7ea]">
-        <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-6 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[1fr_1.25fr]">
-          <h2 id="tech-heading" className="font-display text-[clamp(2rem,1.4rem+2.4vw,3.25rem)] font-black leading-[1.05] text-balance">
-            {t.techTitle}
-          </h2>
-          <div>
-            <p className="max-w-[62ch] text-lg leading-relaxed">{t.tech}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Button href="/features">{t.techLink}</Button>
-              <a href={REPO_URL} target="_blank" rel="noreferrer" className="py-2 text-lg font-semibold underline decoration-2 underline-offset-4 hover:decoration-4">
-                {t.source}
-              </a>
-            </div>
-          </div>
-        </div>
-        <footer className="mx-auto max-w-6xl px-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-base sm:px-8">
-          <div className="flex flex-col gap-x-10 gap-y-3 border-t-2 border-white/20 pt-6 sm:flex-row sm:justify-between">
-            <p>
-              {t.contributors}:{" "}
+          <footer className="relative z-10 mt-6 max-w-3xl px-10 sm:px-0 pb-2 text-[0.7rem] sm:text-xs font-bold">
+            <FeaturesOverview />
+            <hr className="mx-auto my-3 w-24 border-t-2 border-current opacity-20" />
+            <p className="mb-1 uppercase tracking-widest opacity-70">
+              {isGerman ? "Mitwirkende" : "Contributors"}
+            </p>
+            <p className="leading-relaxed opacity-80">
               {contributors.map((contributor, index) => (
                 <span key={contributor.name}>
-                  {index > 0 && ", "}
+                  {index > 0 && " · "}
                   <a
                     href={contributor.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="underline-offset-4 hover:underline"
-                    aria-label={`${contributor.name} (GitHub)`}
+                    className="transition-opacity hover:opacity-70 hover:underline hover:underline-offset-2 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-1"
+                    aria-label={`Visit ${contributor.name} on GitHub`}
                   >
                     {contributor.name}
                   </a>
                 </span>
               ))}
             </p>
-            <p className="flex shrink-0 gap-5 font-semibold">
-              <Link href="/register" className="underline-offset-4 hover:underline">{t.register}</Link>
-              <Link href="/login" className="underline-offset-4 hover:underline">{t.login}</Link>
-            </p>
-          </div>
-        </footer>
-      </section>
-    </main>
+          </footer>
+        </div>
+      </div>
+    </>
   );
 }

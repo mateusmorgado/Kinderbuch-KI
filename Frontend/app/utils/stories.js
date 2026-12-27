@@ -1,7 +1,6 @@
 import {
   clearSession,
   getToken,
-  getUser,
   handleExpiredSession,
   isAuthError,
 } from "./auth";
@@ -70,20 +69,6 @@ export async function streamStory({ prompt, onText, signal }) {
     throw new Error("Die Verbindung wurde unterbrochen. Bitte versuche es erneut.");
   }
   return story.trim();
-}
-
-// The logged-in user's saved stories, newest first. An expired login goes
-// back to /login.
-export async function fetchMyStories() {
-  const res = await fetch(`${API_BASE_URL}/api/stories/user/${getUser()?.id}`, {
-    headers: authHeaders(),
-  });
-  if (isAuthError(res.status)) {
-    handleExpiredSession();
-    throw new Error("Sitzung abgelaufen, bitte erneut einloggen.");
-  }
-  if (!res.ok) throw new Error(`Loading stories failed with ${res.status}`);
-  return res.json();
 }
 
 // Saves a generated story to the logged-in user's library.
