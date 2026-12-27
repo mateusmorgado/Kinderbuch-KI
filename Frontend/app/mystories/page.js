@@ -128,17 +128,19 @@ export default function MyStories() {
 
   return (
     <div className="flex h-full flex-col justify-between overflow-hidden px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 sm:pt-8 lg:px-8">
-      {/* On phones the cat would sit on top of the cards and buttons. */}
-      <div className="pointer-events-none fixed right-0 bottom-0 z-0 hidden md:block">
-        <Image
-          src="/misc/cat.png"
-          alt=""
-          width={140}
-          height={400}
-          className="md:w-[150px] xl:w-[170px]"
-          priority
-        />
-      </div>
+      {/* The cat sits in the free corner. On phones and next to a full row of cards it would be covered. */}
+      {stories.length <= 2 && (
+        <div className="pointer-events-none fixed right-0 bottom-0 z-0 hidden md:block">
+          <Image
+            src="/misc/cat.png"
+            alt=""
+            width={140}
+            height={400}
+            className="md:w-[150px] xl:w-[170px]"
+            priority
+          />
+        </div>
+      )}
 
       <div className="relative mb-4 flex flex-col items-center gap-3 text-center sm:block">
         <div className="self-end sm:absolute sm:top-0 sm:right-0">
@@ -155,7 +157,7 @@ export default function MyStories() {
               alt=""
               width={200}
               height={200}
-              className="mx-auto mb-6 w-[150px] sm:w-[200px] xl:w-sm"
+              className="fade-bottom mx-auto mb-6 w-[180px] sm:w-[240px] xl:w-xs"
             />
             <p className="mb-8 text-2xl sm:text-3xl">{loadError ? t.loadFailed : t.empty}</p>
           </div>

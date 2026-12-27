@@ -20,6 +20,14 @@ html[data-theme="night"] .site-background {
      purple / pink / orange glow keeps its original colours. */
   filter: invert(1) hue-rotate(180deg) saturate(1.1) brightness(0.85);
 }
+
+/* Some characters are drawn cut off at the waist. This softens that edge where
+   they do not stand on the edge of the screen. */
+.fade-bottom {
+  -webkit-mask-image: linear-gradient(#000 78%, transparent);
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
 .slide-in-lr {
   animation: slideIn-lr 1.5s ease-out forwards;
 }

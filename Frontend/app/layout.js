@@ -30,11 +30,21 @@ export const viewport = {
   viewportFit: "cover",
 };
 
+// Runs before the first paint, so night mode does not flash the day background.
+const NIGHT_MODE_SCRIPT = `try{if(localStorage.getItem("nightMode")==="true")document.documentElement.dataset.theme="night"}catch{}`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="de" className={`${Roca2.className} h-full`}>
+    <html
+      lang="de"
+      className={`${Roca2.className} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: NIGHT_MODE_SCRIPT }} />
+      </head>
       <body className="fixed inset-0 overflow-hidden text-[#2c2c2c] h-full">
-        <div className="site-background bg-[url('/background.png')] md:bg-[url('/background-w.png')] fixed md:absolute inset-0 z-[-1] bg-cover bg-center bg-no-repeat" />
+        <div className="site-background bg-[#e6bfc4] bg-[url('/background.webp')] md:bg-[url('/background-w.webp')] fixed md:absolute inset-0 z-[-1] bg-cover bg-center bg-no-repeat" />
         <main className="h-full w-full overflow-hidden">
           <Providers>{children}</Providers>
         </main>

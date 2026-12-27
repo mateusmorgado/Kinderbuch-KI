@@ -114,7 +114,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={handleLogout}
-              className="uppercase tracking-widest opacity-70 transition-opacity hover:opacity-100 hover:underline hover:underline-offset-2 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-1"
+              className="uppercase tracking-widest hover:underline hover:underline-offset-2 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-1"
             >
               Logout
             </button>
@@ -122,23 +122,23 @@ export default function Dashboard() {
         </footer>
       </div>
 
-      <div className="fixed right-0 bottom-1/5 hidden md:block slide-in-rl">
+      <div className="pointer-events-none fixed right-0 bottom-0 hidden md:block slide-in-rl">
         <Image
           src="/kids/girl.png"
           alt=""
           width={100}
           height={400}
-          className="md:w-[160px] xl:w-[180px]"
+          className="md:w-[160px] xl:w-[210px]"
         />
       </div>
 
-      <div className="fixed -left-5 top-2/7 xl:top-2/5 hidden md:block slide-in-lr">
+      <div className="pointer-events-none fixed left-0 bottom-0 hidden md:block slide-in-lr">
         <Image
           src="/misc/boy-mag.png"
           alt=""
           width={100}
           height={400}
-          className="md:w-[160px] xl:w-[180px]"
+          className="md:w-[160px] xl:w-[210px]"
         />
       </div>
     </div>

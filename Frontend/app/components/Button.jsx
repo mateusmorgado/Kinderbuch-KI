@@ -66,15 +66,13 @@ export default function Button({
 
   if (href) {
     return (
-      <Link href={href}>
-        <button
-          className={classes}
-          onClick={handleClick} // Fix: only call handleClick once
-          disabled={disabled}
-          {...rest}
-        >
-          {children}
-        </button>
+      <Link
+        href={href}
+        className={`inline-block text-center ${classes}`}
+        onClick={handleClick}
+        {...rest}
+      >
+        {children}
       </Link>
     );
   }
